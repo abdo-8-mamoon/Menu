@@ -1,543 +1,264 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f7f4">
-<title>RestoFlow — شاشة الكاشير</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milex — الكاشير</title>
+<meta name="theme-color" content="#061E48">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/milex.css">
 <style>
-:root{
-  --bg:#f5f6f3; --panel:#ffffff; --panel2:#fafaf8; --line:#e4e7e1; --line-soft:#edefea;
-  --text:#20251d; --text-dim:#565f52; --muted:#868f81; --muted-dim:#adb5a8; --top-bg:rgba(245,246,243,.88);
-  --sage:#4f8f5f; --sage-dim:#356a41; --sage-tint:#e9f4ea;
-  --amber:#b8842f; --amber-dim:#8c6423; --amber-tint:#f7eedb;
-  --brick:#c2492f; --brick-dim:#8f3924; --brick-tint:#fbe9e4;
-  --shadow-sm:0 1px 2px rgba(32,37,29,.04);
-  --shadow-md:0 1px 2px rgba(32,37,29,.04),0 10px 24px -14px rgba(32,37,29,.16);
-  --shadow-lg:0 2px 4px rgba(32,37,29,.05),0 18px 36px -14px rgba(32,37,29,.22);
-  --font-body:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:18px 22px 30px;align-items:start}
+.head2{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.head2 h1{margin:0;font-size:22px;font-weight:900}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
+.alerts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.alert{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-weight:800;cursor:pointer;border:0;animation:pop .3s ease}
+.alert svg{width:20px;height:20px}
+.al-bill{background:var(--lime-500);color:var(--lime-ink)}.al-waiter{background:var(--amber-500);color:#3A2600}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;text-align:start;border:1.5px solid var(--line);background:var(--surface);border-radius:18px;padding:14px;min-height:124px;display:flex;flex-direction:column;gap:6px;transition:.18s}
+.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tile .no{font-size:28px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.tile .lb{font-size:12px;font-weight:800;color:var(--muted)}
+.tile .amt{margin-top:auto;font-weight:900;font-size:16px}
+.tile .ic{position:absolute;top:12px;inset-inline-end:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center}
+.tile .ic svg{width:17px;height:17px}
+.tile.free{background:var(--surface-2);border-style:dashed}.tile.free .no{color:var(--muted)}
+.tile.busy{border-color:#BFD3F5}.tile.busy .ic{background:var(--blue-100);color:var(--blue-600)}
+.tile.due{border-color:var(--lime-500);background:linear-gradient(160deg,var(--lime-100),var(--surface) 70%)}.tile.due .ic{background:var(--lime-500);color:var(--lime-ink)}
+.tile.waiter{border-color:var(--amber-500)}.tile.waiter .ic{background:var(--amber-500);color:#3A2600}
+.tile.flash{animation:flash 1s ease 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px rgba(179,221,11,.45)}}
+html.dark .tile.busy{border-color:#24407A}
+aside .card{margin-bottom:14px}
+.codecard{background:var(--navy-900);color:#fff;border:0;overflow:hidden}
+.codecard .top{padding:16px 18px 0;display:flex;align-items:center;gap:8px}
+.codecard h3{margin:0;font-size:16px;font-weight:900}
+.qrbox{background:#fff;border-radius:18px;padding:14px;margin:14px auto 10px;width:fit-content}
+.qrbox img,.qrbox canvas{width:190px!important;height:190px!important}
+.codetxt{text-align:center;font-size:30px;color:var(--lime-400)}
+.prog{height:6px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin:10px 18px 6px}
+.prog i{display:block;height:100%;background:var(--lime-500);transition:width 1s linear}
+.codecard .foot{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 16px;font-size:13px;color:#BFCDEA;font-weight:700}
+.codecard .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.kpi{background:var(--surface-2);border-radius:14px;padding:12px}
+.kpi small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.kpi b{font-size:19px;font-weight:900}
+.kpi.wide{grid-column:span 2;background:var(--navy-700);color:#fff}.kpi.wide small{color:#BFD0F0}.kpi.wide b{font-size:26px;color:var(--lime-400)}
+.ol{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.ol ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.ol li{display:flex;justify-content:space-between;padding:2px 0;color:var(--ink-2)}
+.sumrow{display:flex;justify-content:space-between;font-weight:800;padding:4px 0}
+.sumrow.big{font-size:20px;font-weight:900}
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#receipt{display:none}
+@media print{
+  body *{visibility:hidden}#receipt,#receipt *{visibility:visible}
+  #receipt{display:block;position:absolute;inset:0 auto auto 0;width:76mm;padding:4mm;font-size:12px;color:#000;background:#fff}
+  #receipt img{height:28px;margin:0 auto 6px}#receipt h4{margin:0;text-align:center}
+  #receipt table{width:100%;border-collapse:collapse}#receipt td{padding:2px 0}#receipt .r{text-align:left}
+  #receipt hr{border:0;border-top:1px dashed #000;margin:6px 0}
 }
-[data-theme="dark"]{
-  --bg:#171b16; --panel:#20251f; --panel2:#252a23; --line:#333a2f; --line-soft:#2b3128;
-  --text:#eaece5; --text-dim:#b8bfaf; --muted:#818a7b; --muted-dim:#565f50; --top-bg:rgba(23,27,22,.88);
-  --sage-tint:#152418; --amber-tint:#291f0f; --brick-tint:#2b1712;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
-  --shadow-md:0 1px 2px rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.5);
-  --shadow-lg:0 2px 4px rgba(0,0,0,.35),0 18px 36px -14px rgba(0,0,0,.6);
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--text);transition:background .2s,color .2s;-webkit-font-smoothing:antialiased}
-button{font:inherit;cursor:pointer}
-svg{display:block}
-.tnum{font-variant-numeric:tabular-nums;font-weight:600}
-
-/* ---------------- header ---------------- */
-.top{position:sticky;top:0;z-index:30;background:var(--top-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:15px 4vw;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}
-.mark{width:36px;height:36px;border-radius:11px;background:var(--amber-tint);border:1px solid #b8842f3d;color:var(--amber-dim);display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
-.brand .names{display:flex;flex-direction:column;line-height:1.25}
-.brand b{font-weight:700;font-size:16.5px}
-.brand small{color:var(--muted);font-weight:500;font-size:12.5px}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--panel);padding:9px 15px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--text);transition:border-color .15s,transform .1s,box-shadow .15s;display:inline-flex;align-items:center;gap:7px}
-.btn:hover{border-color:var(--muted-dim);box-shadow:var(--shadow-sm)}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.55;cursor:default;transform:none}
-.btn.pay{background:var(--sage);color:#fff;border-color:var(--sage)}
-.btn.icon{width:38px;height:38px;padding:0;justify-content:center;background:var(--panel)}
-.live-pill{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:600;padding:0 6px}
-.live-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 3px var(--sage-tint);animation:livePulse 2s infinite}
-.live-pill.connecting .dot{background:var(--amber);box-shadow:0 0 0 3px var(--amber-tint)}
-.live-pill.offline .dot{background:var(--brick);box-shadow:0 0 0 3px var(--brick-tint);animation:none}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
-
-.container{max-width:1180px;margin:auto;padding:34px 4vw 16px}
-.banner{border-radius:12px;padding:11px 14px;font-size:12.5px;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start;line-height:1.6;background:var(--brick-tint);color:var(--brick-dim);border:1px solid #c2492f33}
-.banner .x{margin-inline-start:auto;border:none;background:transparent;color:inherit;font-size:13px;opacity:.7;flex:none}
-
-/* ---------------- utility strip: kpis + qr ---------------- */
-.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:14px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px 20px;box-shadow:var(--shadow-sm);transition:box-shadow .3s}
-.stat .lbl{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600}
-.stat .lbl i{width:7px;height:7px;border-radius:50%;flex:none}
-.stat.c-brick .lbl i{background:var(--brick)}.stat.c-amber .lbl i{background:var(--amber)}.stat.c-sage .lbl i{background:var(--sage)}
-.stat b{display:block;font-size:27px;margin-top:11px;letter-spacing:-.02em}
-
-.qr-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-sm);margin-bottom:36px}
-.qr-info{flex:1;min-width:0}
-.qr-info .lbl{color:var(--muted);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px}
-.qr-info .lbl i{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
-.qr-code{font-size:25px;font-weight:700;letter-spacing:4px;margin-top:9px}
-.qr-code.loading{font-size:14px;letter-spacing:normal;color:var(--muted);font-weight:600}
-.qr-meta{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
-.qr-until{font-size:12px;color:var(--text-dim)}
-.qr-until b{font-weight:700;color:var(--text)}
-.qr-count{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.qr-count.warn{color:var(--brick-dim);font-weight:600}
-.qr-bar{height:4px;border-radius:100px;background:var(--line-soft);margin-top:10px;overflow:hidden}
-.qr-bar-fill{height:100%;background:var(--amber);border-radius:100px;transition:width 1s linear}
-.qr-bar-fill.warn{background:var(--brick)}
-.qr-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;place-items:center;min-height:96px;min-width:96px;flex:none}
-
-/* ---------------- section / legend ---------------- */
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 18px;flex-wrap:wrap}
-.section-title h2{margin:0;font-size:19.5px;font-weight:700;letter-spacing:-.01em}
-.legend{display:flex;gap:18px;flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.legend .free i{background:var(--sage)}.legend .active i{background:var(--amber)}.legend .due i{background:var(--brick)}
-
-/* ---------------- table grid ---------------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px}
-.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:start;transition:transform .12s,box-shadow .15s;box-shadow:var(--shadow-sm)}
-.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.tile:active{transform:scale(.97)}
-.tile .num{font-size:25px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.tile .status{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted);font-weight:600}
-.tile .status i{width:6px;height:6px;border-radius:50%;flex:none}
-.tile.free .status i{background:var(--sage)}
-.tile.active{border-inline-start:3px solid var(--amber)}
-.tile.active .status i{background:var(--amber)}
-.tile.due{background:var(--brick-tint);border-color:transparent;border-inline-start:3px solid var(--brick);box-shadow:var(--shadow-md)}
-.tile.due:hover{box-shadow:var(--shadow-lg)}
-.tile.due .status i{background:var(--brick)}
-.tile.due .amt{margin-top:12px;font-size:15.5px;font-weight:700;color:var(--brick-dim);padding-top:11px;border-top:1px solid #c2492f2b}
-.tile.selected{outline:2px solid var(--text);outline-offset:2px}
-.tile.flash{animation:tileFlash 1s ease-in-out 3}
-@keyframes tileFlash{0%,100%{box-shadow:var(--shadow-md)}50%{box-shadow:0 0 0 5px var(--brick-tint),var(--shadow-lg)}}
-.empty-note{text-align:center;padding:48px;color:var(--muted-dim);grid-column:1/-1}
-
-/* ---------------- drawer ---------------- */
-.scrim{position:fixed;inset:0;background:#181c1799;opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
-.scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;inset-inline-end:0;top:0;bottom:0;width:min(400px,92vw);background:var(--panel);z-index:41;border-inline-start:1px solid var(--line);box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
-[dir="rtl"] .drawer{transform:translateX(-105%)}
-.drawer.open{transform:translateX(0)}
-.drawer-head{padding:20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.drawer-head h3{margin:0;font-size:18px}
-.drawer-head .st{font-size:12.5px;color:var(--muted);margin-top:3px}
-.drawer-close{border:none;background:var(--panel2);width:34px;height:34px;border-radius:10px;color:var(--text);display:grid;place-items:center;flex:none}
-.drawer-body{padding:18px 20px;overflow-y:auto;flex:1}
-.order-block{border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;margin-bottom:12px}
-.order-block .oh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:9px}
-.order-block .oh .badge{font-weight:700}
-.order-block .oh .badge.served{color:var(--brick-dim)}
-.order-block .oh .badge.active{color:var(--amber-dim)}
-.item-row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;color:var(--text-dim);gap:10px}
-.item-row b{color:var(--text);font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap}
-.item-row b .tnum{color:var(--text-dim);font-weight:600;font-size:12.5px}
-.order-pay{margin-top:11px;width:100%;justify-content:center;font-size:12.5px;padding:8px;background:var(--panel2);color:var(--sage-dim);border-color:var(--sage)}
-.order-pay:hover{background:var(--sage-tint)}
-.drawer-foot{padding:18px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.drawer-total{display:flex;justify-content:space-between;font-size:15.5px;font-weight:700}
-.drawer-total .tnum{font-size:18px}
-.drawer-empty{text-align:center;padding:40px 10px;color:var(--muted-dim);font-size:13.5px}
-
-/* ---------------- toast ---------------- */
-.toast{position:fixed;bottom:22px;inset-inline:0;display:flex;justify-content:center;z-index:50;pointer-events:none}
-.toast .msg{background:var(--text);color:var(--bg);padding:11px 20px;border-radius:100px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);animation:toastIn .25s ease}
-@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
-
-footer{padding:36px 4vw;color:var(--muted-dim);text-align:center;font-size:12.5px}
-
-@media(max-width:640px){
-  .grid{grid-template-columns:repeat(3,1fr)}
-  .tile{padding:16px 10px}
-  .container{padding:26px 5vw 12px}
-  .brand small{display:none}
-}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+@media(max-width:700px){.hide-sm{display:none}}
 </style>
 </head>
-<body><div id="app"></div>
+<body>
+<div id="app"></div>
+<div class="veil" id="veil" onclick="Milex.close()"></div>
+<div class="sheet side" id="drawer"></div>
+<div id="receipt"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/core.js"></script>
 <script>
-const ICONS={
-  moon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  sun:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  globe:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>',
-  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-  close:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-  warn:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
-  clock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
-};
-const CONFIG={
-  SUPABASE_URL:"https://rovuwlpkmscspjdtjipl.supabase.co",
-  SUPABASE_ANON_KEY:"sb_publishable_slGnzuYx_rVNKPL1AoCMbw_thK-RMJ9",
-  RESTAURANT_NAME:"RestoFlow", CURRENCY:"ج.م", TABLES:30,
-  QR_TABLE:"cashier_qr_codes",   // single seeded row, id = QR_ROW_ID, updated in place every hour
-  QR_ROW_ID:"00000000-0000-0000-0000-000000000001" // fixed uuid — see migration SQL
-};
+const M = Milex, t = M.t, I = M.icon, C = M.cfg;
+const QR_ROW = "00000000-0000-0000-0000-000000000001";
+const S = { staff:null, sessions:[], live:"online", code:null, today:{ total:0, cash:0, online:0, count:0 }, sel:null, prevAlerts:new Set(), first:true, flash:new Set() };
 
-let s={
-  lang:"ar", sb:null, theme:localStorage.getItem("rf_theme")||"light",
-  orders:[], loading:true, error:null,
-  qr:{code:null,expiresAt:null,issuedAt:null,loading:true},
-  now:new Date(),
-  selectedTable:null, drawerOpen:false,
-  live:"connecting",           // connecting | online | offline
-  todayRevenue:null, todayPaidCount:null,
-  firstLoad:true, justDue:new Set(), toast:null
-};
-let liveChannel=null, reconnectTimer=null;
-const t=(a,e)=>s.lang==="ar"?a:e;
-const money=n=>`${Number(n||0).toLocaleString(s.lang==="ar"?"ar-EG":"en-US")} ${CONFIG.CURRENCY}`;
-const clockTime=d=>d?d.toLocaleTimeString(s.lang==="ar"?"ar-EG":"en-US",{hour:"2-digit",minute:"2-digit"}):"—";
-
-/* short two-tone chime for "table ready to collect" alerts — no external asset needed */
-function beep(){
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const play=(freq,start,dur)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.connect(g);g.connect(ctx.destination);
-      o.type="sine";o.frequency.value=freq;
-      g.gain.setValueAtTime(0.0001,ctx.currentTime+start);
-      g.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+start+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+start+dur);
-      o.start(ctx.currentTime+start);o.stop(ctx.currentTime+start+dur+0.02);
-    };
-    play(740,0,.16); play(988,0.14,.28);
-    setTimeout(()=>ctx.close(),600);
-  }catch(e){}
+/* ---------- data ---------- */
+async function load(){
+  const since = new Date(Date.now() - 16*3600e3).toISOString();   // a table open longer than this is a forgotten one
+  const r = await M.sb.from("table_sessions").select("*,orders(*,order_items(*))").eq("status","open").gte("opened_at", since).order("opened_at");
+  if(r.error){ M.toast(r.error.message, true); return; }
+  S.sessions = r.data || [];
+  // sound when a table newly asks for the bill / a waiter
+  const now = new Set(); S.sessions.forEach(s => { if(s.bill_requested_at) now.add("b"+s.id); if(s.waiter_called_at) now.add("w"+s.id); });
+  if(!S.first){ const fresh = [...now].filter(x => !S.prevAlerts.has(x)); if(fresh.length){ M.beep("bill");
+    fresh.forEach(x => { const s = S.sessions.find(z => "b"+z.id===x || "w"+z.id===x); if(s){ S.flash.add(s.table_number); setTimeout(()=>{ S.flash.delete(s.table_number); }, 3500); } }); } }
+  S.prevAlerts = now; S.first = false;
+  await loadToday(); render();
+  if(S.sel) drawer(S.sel, true);
 }
-function showToast(msg){
-  s.toast=msg; render();
-  clearTimeout(showToast._t);
-  showToast._t=setTimeout(()=>{ s.toast=null; render(); },2500);
+async function loadToday(){
+  const d = new Date(); d.setHours(0,0,0,0);
+  const r = await M.sb.from("orders").select("total,payment_method").eq("payment_status","paid").gte("paid_at", d.toISOString());
+  const rows = r.data || [];
+  S.today = { count: rows.length, total: rows.reduce((a,o)=>a+Number(o.total),0),
+    cash: rows.filter(o=>o.payment_method==="cash").reduce((a,o)=>a+Number(o.total),0),
+    online: rows.filter(o=>o.payment_method && o.payment_method!=="cash").reduce((a,o)=>a+Number(o.total),0) };
+}
+const sessionFor = n => S.sessions.find(s => s.table_number === n);
+const liveOrders = s => (s?.orders || []).filter(o => o.status !== "cancelled");
+const dueOf = s => liveOrders(s).filter(o => o.payment_status !== "paid").reduce((a,o)=>a+Number(o.total),0);
+function stateOf(n){
+  const s = sessionFor(n); if(!s || !liveOrders(s).length) return s && (s.waiter_called_at) ? "waiter" : "free";
+  if(s.waiter_called_at) return "waiter";
+  const lo = liveOrders(s);
+  if(s.bill_requested_at || (dueOf(s) > 0 && lo.every(o => ["served","paid"].includes(o.status)))) return "due";
+  return "busy";
 }
 
-/* ---------------- hourly QR code, updated in place ----------------
-   A single seeded row (id = QR_ROW_ID, a fixed uuid) holds the current
-   code. Every hour we overwrite that same row with a fresh code + new
-   expiry instead of inserting a new one — the table never grows. Two
-   cashier screens racing at the same moment both try to write;
-   whichever write lands last simply wins, and both screens re-read the
-   same row a moment later, so they stay in sync. Requires the
-   migration (seeds that row + adds an UPDATE policy). */
-function nextHourBoundary(d){
-  const n=new Date(d); n.setUTCMinutes(0,0,0); n.setUTCHours(n.getUTCHours()+1); return n;
-}
-function randomCode(len=8){
-  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous chars (0/O, 1/I)
-  const bytes=new Uint8Array(len);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes,b=>chars[b%chars.length]).join("");
-}
-async function ensureHourlyQR(){
-  if(!s.sb)return;
-  s.qr.loading=true; render();
-  try{
-    let {data,error}=await s.sb.from(CONFIG.QR_TABLE).select("*").eq("id",CONFIG.QR_ROW_ID).maybeSingle();
-    if(error) throw error;
-    const now=new Date();
-    if(!data || !data.expires_at || new Date(data.expires_at)<=now){
-      const expires=nextHourBoundary(now);
-      const {data:upserted,error:upErr}=await s.sb.from(CONFIG.QR_TABLE)
-        .upsert({id:CONFIG.QR_ROW_ID,code:randomCode(),expires_at:expires.toISOString()},{onConflict:"id"})
-        .select().maybeSingle();
-      if(upErr) throw upErr;
-      data=upserted;
-    }
-    const expiresAt=new Date(data.expires_at);
-    s.qr={code:data.code,expiresAt,issuedAt:new Date(expiresAt.getTime()-3600000),loading:false};
-    s.error=null;
-  }catch(e){
-    s.qr.loading=false;
-    s.error=e.message||String(e);
+/* ---------- hourly cash code ---------- */
+function nextHour(){ const d = new Date(); d.setMinutes(0,0,0); d.setHours(d.getHours()+1); return d; }
+function randomCode(){ const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint8Array(8); crypto.getRandomValues(b); return [...b].map(x=>a[x%a.length]).join(""); }
+async function ensureCode(force){
+  const r = await M.sb.from("cashier_qr_codes").select("*").eq("id", QR_ROW).maybeSingle();
+  let row = r.data;
+  if(force || !row || new Date(row.expires_at) <= new Date()){
+    const u = await M.sb.from("cashier_qr_codes").upsert({ id: QR_ROW, code: randomCode(), expires_at: nextHour().toISOString(), created_at: new Date().toISOString() }).select().maybeSingle();
+    if(u.error){ M.toast(u.error.message, true); return; }
+    row = u.data; if(force) M.toast(t("اتعمل كود جديد","New code generated"));
   }
-  render();
+  S.code = row; drawCode();
+}
+function drawCode(){
+  const box = document.getElementById("qr"); if(!box || !S.code) return;
+  if(box.dataset.code !== S.code.code){ box.innerHTML = ""; new QRCode(box, { text: S.code.code, width: 380, height: 380, colorDark:"#061E48", colorLight:"#ffffff", correctLevel: QRCode.CorrectLevel.H }); box.dataset.code = S.code.code; }
+  document.getElementById("codeTxt").textContent = S.code.code;
+  tickCode();
+}
+function tickCode(){
+  if(!S.code) return; const left = Math.max(0, new Date(S.code.expires_at) - Date.now());
+  const el = document.getElementById("codeLeft"); if(el) el.textContent = `${M.pad(Math.floor(left/60000))}:${M.pad(Math.floor(left/1000)%60)}`;
+  const p = document.getElementById("codeProg"); if(p) p.style.width = (left/3600000*100) + "%";
+  if(left <= 0) ensureCode();
+}
+setInterval(tickCode, 1000);
+
+/* ---------- actions ---------- */
+async function payOrders(ids, method){
+  if(!ids.length) return;
+  const r = await M.sb.from("orders").update({ payment_status:"paid", payment_method: method, paid_at: new Date().toISOString() }).in("id", ids);
+  if(r.error) return M.toast(r.error.message, true);
+  M.beep(); M.toast(t("تم تسجيل الدفع ✅","Payment recorded ✅")); load();
+}
+async function clearSignal(sid, field){ await M.sb.from("table_sessions").update({ [field]: null }).eq("id", sid); load(); }
+async function closeSession(sid){
+  if(!confirm(t("قفل الترابيزة؟ أي طلبات غير مدفوعة هتفضل في السجل.","Close this table? Unpaid orders stay in the records."))) return;
+  await M.sb.from("table_sessions").update({ status:"closed", closed_at:new Date().toISOString(), bill_requested_at:null, waiter_called_at:null }).eq("id", sid);
+  M.close("drawer"); S.sel = null; load();
+}
+function printReceipt(n){
+  const s = sessionFor(n); if(!s) return; const lo = liveOrders(s);
+  const lines = {}; lo.forEach(o => o.order_items.forEach(i => { const k = i.name_ar+"|"+i.price; lines[k] = lines[k] || { ...i, quantity:0 }; lines[k].quantity += i.quantity; }));
+  const total = lo.reduce((a,o)=>a+Number(o.total),0), paid = lo.filter(o=>o.payment_status==="paid").reduce((a,o)=>a+Number(o.total),0);
+  document.getElementById("receipt").innerHTML = `<img src="assets/img/logo.png" alt=""><h4>${t("فاتورة","Receipt")} — ${t("ترابيزة","Table")} ${n}</h4>
+    <div style="text-align:center">${new Date().toLocaleString(M.locale())}</div><hr>
+    <table>${Object.values(lines).map(i=>`<tr><td>${i.quantity}× ${M.esc(M.itemName(i))}</td><td class="r">${M.money(i.price*i.quantity)}</td></tr>`).join("")}</table><hr>
+    <table><tr><td><b>${t("الإجمالي","Total")}</b></td><td class="r"><b>${M.money(total)}</b></td></tr>
+    <tr><td>${t("المدفوع","Paid")}</td><td class="r">${M.money(paid)}</td></tr><tr><td>${t("المتبقي","Remaining")}</td><td class="r">${M.money(total-paid)}</td></tr></table><hr>
+    <div style="text-align:center">${t("شكراً لزيارتكم — Milex","Thank you — Milex")}</div>`;
+  setTimeout(()=>window.print(), 150);
 }
 
-/* ---------------- orders, grouped per table ---------------- */
-async function fetchOrders(){
-  if(!s.sb)return;
-  s.loading=true;
-  try{
-    const {data,error}=await s.sb.from("orders").select("*,order_items(*)")
-      .neq("status","paid").order("table_number",{ascending:true});
-    if(error)throw error;
-    // snapshot which tables were "due" under the OLD data, before we overwrite it
-    const prevDue=s.firstLoad?null:new Set(allDueTables());
-    s.orders=data||[];
-    s.error=null;
-    if(prevDue){
-      const newlyDue=allDueTables().filter(n=>!prevDue.has(n));
-      if(newlyDue.length){
-        newlyDue.forEach(n=>s.justDue.add(n));
-        beep();
-        setTimeout(()=>{ newlyDue.forEach(n=>s.justDue.delete(n)); render(); },4000);
-      }
-    }
-    s.firstLoad=false;
-  }catch(e){ s.error=e.message||String(e); }
-  s.loading=false;
-  await fetchTodayRevenue();
-  render();
-}
-function ordersFor(n){ return s.orders.filter(o=>o.table_number===n); }
-function tableState(n){
-  const os=ordersFor(n);
-  if(!os.length) return "free";
-  if(os.some(o=>o.status==="served")) return "due";
-  return "active";
-}
-function tableDue(n){
-  return ordersFor(n).filter(o=>o.status==="served").reduce((a,o)=>a+Number(o.total||0),0);
-}
-function allDueTables(){
-  const set=new Set();
-  s.orders.forEach(o=>{ if(o.status==="served") set.add(o.table_number); });
-  return [...set];
-}
-
-/* how much cash has actually been collected today — separate lightweight
-   query against paid orders; fails silently (older schemas without a
-   created_at column just won't show the stat) so it never blocks the
-   rest of the dashboard */
-async function fetchTodayRevenue(){
-  if(!s.sb)return;
-  try{
-    const start=new Date(); start.setHours(0,0,0,0);
-    const {data,error}=await s.sb.from("orders").select("total").eq("status","paid").gte("created_at",start.toISOString());
-    if(error) throw error;
-    s.todayRevenue=(data||[]).reduce((a,o)=>a+Number(o.total||0),0);
-    s.todayPaidCount=(data||[]).length;
-  }catch(e){
-    s.todayRevenue=null; s.todayPaidCount=null;
-  }
-}
-
-/* cashier action: mark every served (unpaid) order on that table as paid */
-async function markTablePaid(n){
-  if(!s.sb)return;
-  const ids=ordersFor(n).filter(o=>o.status==="served").map(o=>o.id);
-  if(!ids.length)return;
-  const r=await s.sb.from("orders").update({status:"paid"}).in("id",ids);
-  if(r.error){ s.error=r.error.message; render(); return; }
-  s.drawerOpen=false; s.selectedTable=null;
-  showToast(t(`تم تسجيل الدفع لترابيزة ${n} ✅`,`Table ${n} marked as paid ✅`));
-  await fetchOrders();
-}
-/* cashier action: mark a single order as paid (partial payment on a table) */
-async function markOrderPaid(id){
-  if(!s.sb)return;
-  const r=await s.sb.from("orders").update({status:"paid"}).eq("id",id);
-  if(r.error){ s.error=r.error.message; render(); return; }
-  showToast(t("تم تسجيل دفع الطلب ✅","Order marked as paid ✅"));
-  await fetchOrders();
-}
-
-/* ---------------- render ---------------- */
-function livePill(){
-  const map={
-    online:{cls:"",text:t("متصل مباشرة","Live")},
-    connecting:{cls:" connecting",text:t("جارِ الاتصال…","Connecting…")},
-    offline:{cls:" offline",text:t("غير متصل","Offline")}
-  };
-  const st=map[s.live]||map.connecting;
-  return `<span class="live-pill${st.cls}"><span class="dot"></span>${st.text}</span>`;
-}
-function header(){
-  return `<header class="top">
-    <div class="brand"><div class="mark">R</div><div class="names"><b>${CONFIG.RESTAURANT_NAME}</b><small>${t("شاشة الكاشير","Cashier screen")}</small></div></div>
-    <div class="actions">
-      ${livePill()}
-      <button class="btn icon" id="themeToggle">${s.theme==="dark"?ICONS.sun:ICONS.moon}</button>
-      <button class="btn" id="lang">${ICONS.globe}${s.lang==="ar"?"EN":"عربي"}</button>
-    </div>
-  </header>`;
-}
-function qrProgress(){
-  if(!s.qr.expiresAt||!s.qr.issuedAt) return 0;
-  const total=s.qr.expiresAt-s.qr.issuedAt;
-  const left=s.qr.expiresAt-s.now;
-  return Math.max(0,Math.min(100,(left/total)*100));
-}
-function fmtCountdown(){
-  if(!s.qr.expiresAt)return "—";
-  const ms=s.qr.expiresAt-s.now;
-  if(ms<=0)return t("جارِ التجديد…","Refreshing…");
-  const m=Math.floor(ms/60000), sec=Math.floor((ms%60000)/1000);
-  return `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
-}
-function strip(){
-  const dueTables=allDueTables();
-  const totalDue=dueTables.reduce((a,n)=>a+tableDue(n),0);
-  const dueOrders=s.orders.filter(o=>o.status==="served").length;
-  const soon=s.qr.expiresAt && (s.qr.expiresAt-s.now)<60000;
-  const revenueStat=s.todayRevenue==null?"":`
-    <div class="stat c-sage"><div class="lbl"><i></i>${t("المحصّل اليوم","Collected today")}</div><b class="tnum">${money(s.todayRevenue)}</b></div>`;
-  return `<div class="stats-row">
-    <div class="stat c-brick"><div class="lbl"><i></i>${t("ترابيزات محتاجة تحصيل","Tables awaiting payment")}</div><b>${dueTables.length}</b></div>
-    <div class="stat c-amber"><div class="lbl"><i></i>${t("إجمالي المطلوب تحصيله","Total due now")}</div><b>${money(totalDue)}</b></div>
-    <div class="stat c-sage"><div class="lbl"><i></i>${t("عدد الطلبات المستحقة","Orders awaiting payment")}</div><b>${dueOrders}</b></div>
-    ${revenueStat}
-  </div>
-  <div class="qr-card">
-      <div class="qr-info">
-        <div class="lbl"><i></i>${t("كود الدفع الكاش","Cash-payment code")}</div>
-        ${s.qr.loading?`<div class="qr-code loading">${t("جارِ التحميل…","Loading…")}</div>`
-          :`<div class="qr-code tnum">${s.qr.code||"—"}</div>
-            <div class="qr-meta">
-              <span class="qr-until">${t("سارٍ لحد الساعة","Valid until")} <b>${clockTime(s.qr.expiresAt)}</b></span>
-              <span class="qr-count${soon?" warn":""}" id="qrCount">${ICONS.clock}<span class="tnum">${fmtCountdown()}</span></span>
-            </div>
-            <div class="qr-bar"><div class="qr-bar-fill${soon?" warn":""}" id="qrBar" style="width:${qrProgress()}%"></div></div>`}
-      </div>
-      <div class="qr-box" id="qrBox"></div>
-  </div>`;
-}
-function tile(n){
-  const state=tableState(n);
-  const due=state==="due"?tableDue(n):0;
-  const selected=s.selectedTable===n?" selected":"";
-  const flash=s.justDue.has(n)?" flash":"";
-  const label=state==="due"?t("جاهزة للتحصيل","Ready to collect"):state==="active"?t("عليها طلب","Order placed"):t("متاحة","Available");
-  return `<button class="tile ${state}${selected}${flash}" data-table="${n}">
-    <div class="num">${n}</div>
-    <div class="status"><i></i>${label}</div>
-    ${state==="due"?`<div class="amt tnum">${money(due)}</div>`:""}
-  </button>`;
-}
-function tablesSection(){
-  const tiles=Array.from({length:CONFIG.TABLES},(_,i)=>i+1).map(tile).join("");
-  return `<div class="section-title">
-      <h2>${t("الترابيزات","Tables")}</h2>
-      <div class="legend">
-        <span class="free"><i></i>${t("متاحة","Available")}</span>
-        <span class="active"><i></i>${t("عليها طلب","Order placed")}</span>
-        <span class="due"><i></i>${t("جاهزة للتحصيل","Ready to collect")}</span>
-      </div>
-    </div>
-    <div class="grid">${s.loading?`<div class="empty-note">${t("جارِ التحميل…","Loading…")}</div>`:tiles}</div>`;
-}
-function drawer(){
-  const n=s.selectedTable;
-  const open=s.drawerOpen&&n;
-  if(!n) return `<div class="scrim"></div><div class="drawer"></div>`;
-  const os=ordersFor(n);
-  const due=tableDue(n);
-  const hasDue=os.some(o=>o.status==="served");
-  const body=os.length?os.map(o=>{
-    const items=(o.order_items||[]).map(i=>{
-      const name=i.name_ar||i.name||i.name_en;
-      const hasPrice=i.price!=null && !isNaN(Number(i.price));
-      return `<div class="item-row"><span>${name}</span><b>${hasPrice?`<span class="tnum">${money(i.price*i.quantity)}</span>`:""}×${i.quantity}</b></div>`;
-    }).join("");
-    const canPay=o.status==="served";
-    return `<div class="order-block">
-      <div class="oh"><span class="badge ${o.status==='served'?'served':'active'}">${o.status==='served'?t('جاهز للدفع','Ready to pay'):t('جاري التحضير','In progress')}</span><span class="tnum">${money(o.total)}</span></div>
-      ${items||`<div class="item-row">${t("لا توجد تفاصيل","No item details")}</div>`}
-      ${canPay?`<button class="btn order-pay" data-order="${o.id}">${ICONS.check}${t("دفع هذا الطلب","Pay this order")}</button>`:""}
-    </div>`;
-  }).join(""):`<div class="drawer-empty">${t("مفيش طلبات مفتوحة على الترابيزة دي دلوقتي","No open orders on this table right now")}</div>`;
-  return `<div class="scrim${open?" open":""}" id="scrim"></div>
-  <div class="drawer${open?" open":""}">
-    <div class="drawer-head">
-      <div><h3>${t("ترابيزة","Table")} ${n}</h3><div class="st">${os.length} ${t("طلب","order(s)")}</div></div>
-      <button class="drawer-close" id="drawerClose">${ICONS.close}</button>
-    </div>
-    <div class="drawer-body">${body}</div>
-    ${hasDue?`<div class="drawer-foot">
-      <div class="drawer-total"><span>${t("الإجمالي المطلوب","Total due")}</span><span class="tnum">${money(due)}</span></div>
-      <button class="btn pay" id="drawerPay">${ICONS.check}${t("تسجيل الدفع","Mark table as paid")}</button>
-    </div>`:""}
-  </div>`;
-}
-function main(){
-  return header()+`<main class="container">
-    ${s.error?`<div class="banner">${ICONS.warn}<span>${t("حصل خطأ:","Error:")} ${s.error}</span><button class="x" id="dismissErr">${ICONS.close}</button></div>`:""}
-    ${strip()}
-    ${tablesSection()}
-  </main>
-  <footer>RestoFlow Cashier</footer>${drawer()}${s.toast?`<div class="toast"><div class="msg">${s.toast}</div></div>`:""}`;
-}
-function renderQRCode(){
-  const box=document.getElementById("qrBox");
-  if(!box || !s.qr.code)return;
-  box.innerHTML="";
-  new QRCode(box,{text:s.qr.code,width:80,height:80});
-}
-function bind(){
-  document.getElementById("lang")?.addEventListener("click",()=>{s.lang=s.lang==="ar"?"en":"ar";render()});
-  document.getElementById("themeToggle")?.addEventListener("click",()=>{
-    s.theme=s.theme==="dark"?"light":"dark"; localStorage.setItem("rf_theme",s.theme); render();
-  });
-  document.getElementById("dismissErr")?.addEventListener("click",()=>{s.error=null;render()});
-  document.querySelectorAll("[data-table]").forEach(b=>{
-    b.onclick=()=>{ s.selectedTable=Number(b.dataset.table); s.drawerOpen=true; render(); };
-  });
-  document.getElementById("drawerClose")?.addEventListener("click",()=>{ s.drawerOpen=false; render(); });
-  document.getElementById("scrim")?.addEventListener("click",()=>{ s.drawerOpen=false; render(); });
-  document.getElementById("drawerPay")?.addEventListener("click",(e)=>{
-    if(!confirm(t(`تسجيل الدفع لكل الطلبات الجاهزة على ترابيزة ${s.selectedTable}؟`,`Mark all ready orders on table ${s.selectedTable} as paid?`))) return;
-    e.target.disabled=true; e.target.textContent=t("جارِ التسجيل…","Saving…");
-    markTablePaid(s.selectedTable);
-  });
-  document.querySelectorAll(".order-pay").forEach(b=>{
-    b.onclick=()=>{
-      b.disabled=true; b.textContent=t("جارِ الحفظ…","Saving…");
-      markOrderPaid(b.dataset.order);
-    };
-  });
-}
+/* ---------- render ---------- */
 function render(){
-  document.documentElement.dir=s.lang==="ar"?"rtl":"ltr";
-  document.documentElement.setAttribute("data-theme",s.theme);
-  document.getElementById("app").innerHTML=main();
-  bind();
-  renderQRCode();
+  const alerts = S.sessions.filter(s => s.bill_requested_at || s.waiter_called_at);
+  const open = S.sessions.filter(s => liveOrders(s).length).length;
+  const dueTables = Array.from({length:C.TABLES},(_,i)=>i+1).filter(n=>stateOf(n)==="due").length;
+  document.getElementById("app").innerHTML = `
+  <header class="app-top"><div class="bar">
+    <a class="brand" href="cashier.html"><img src="assets/img/logo-light.png" alt="Milex"><span class="tag">${t("الكاشير","Cashier")}</span></a>
+    <span class="spacer"></span>${M.liveBadge(S.live)}
+    <button class="btn btn-sm icon-btn" id="bTheme">${I(M.theme==="dark"?"sun":"moon")}</button>
+    <button class="btn btn-sm" id="bLang">${I("globe")}<span class="hide-sm">${t("EN","ع")}</span></button>
+    ${M.userPill(S.staff)}
+    <button class="btn btn-sm icon-btn" onclick="Milex.signOut()" title="${t("خروج","Sign out")}">${I("logout")}</button>
+  </div><div class="lime-bar"></div></header>
+  <div class="layout">
+    <main>
+      <div class="head2"><h1>${t("الترابيزات","Tables")}</h1>
+        <div class="legend"><span><i style="background:var(--line)"></i>${t("فاضية","Free")}</span><span><i style="background:var(--blue-500)"></i>${t("شغالة","Dining")}</span>
+        <span><i style="background:var(--lime-500)"></i>${t("مستنية الحساب","Ready to pay")}</span><span><i style="background:var(--amber-500)"></i>${t("بتنادي","Calling")}</span></div>
+        <span class="spacer"></span><button class="btn btn-sm" id="bRefresh">${I("refresh")} ${t("تحديث","Refresh")}</button></div>
+      ${alerts.length ? `<div class="alerts">${alerts.map(s=>`
+        ${s.bill_requested_at?`<button class="alert al-bill" data-table="${s.table_number}">${I("receipt")} ${t("ترابيزة","Table")} ${M.num(s.table_number)} ${t("عايزة الحساب","wants the bill")}</button>`:""}
+        ${s.waiter_called_at?`<button class="alert al-waiter" data-table="${s.table_number}">${I("hand")} ${t("ترابيزة","Table")} ${M.num(s.table_number)} ${t("بتنادي جرسون","is calling")} · ${M.ago(s.waiter_called_at)}</button>`:""}`).join("")}</div>` : ""}
+      <div class="tables">${Array.from({length:C.TABLES},(_,i)=>i+1).map(n=>{ const st = stateOf(n), s = sessionFor(n), due = dueOf(s);
+        const lb = { free:t("فاضية","Free"), busy:t("شغالة","Dining"), due:t("مستنية الحساب","Ready to pay"), waiter:t("بتنادي","Calling") }[st];
+        return `<button class="tile ${st} ${S.flash.has(n)?"flash":""}" data-table="${n}">
+          ${st!=="free"?`<span class="ic">${I(st==="due"?"receipt":st==="waiter"?"hand":"utensils")}</span>`:""}
+          <span class="lb">${t("ترابيزة","Table")}</span><span class="no">${M.pad(n)}</span><span class="lb">${lb}${s && liveOrders(s).length?` · ${M.ago(s.opened_at)}`:""}</span>
+          ${due>0?`<span class="amt num">${M.money(due)}</span>`:""}</button>`; }).join("")}</div>
+    </main>
+    <aside>
+      <div class="card codecard">
+        <div class="top">${I("qr",20)}<h3>${t("كود الدفع الكاش","Cash payment code")}</h3></div>
+        <div class="qrbox"><div id="qr"></div></div>
+        <div class="codetxt kbd" id="codeTxt">········</div>
+        <div class="prog"><i id="codeProg" style="width:100%"></i></div>
+        <div class="foot"><span>${t("بيتغيّر كل ساعة","Changes every hour")} · <span id="codeLeft" class="num">--:--</span></span><button class="btn btn-sm" id="bNewCode">${I("refresh")} ${t("كود جديد","New code")}</button></div>
+      </div>
+      <div class="card"><div class="kpis">
+        <div class="kpi wide"><small>${t("إجمالي المحصّل النهارده","Collected today")}</small><b class="num">${M.money(S.today.total)}</b></div>
+        <div class="kpi"><small>${t("كاش","Cash")}</small><b class="num">${M.money(S.today.cash)}</b></div>
+        <div class="kpi"><small>${t("إلكتروني","Online")}</small><b class="num">${M.money(S.today.online)}</b></div>
+        <div class="kpi"><small>${t("ترابيزات شغالة","Open tables")}</small><b class="num">${M.num(open)}</b></div>
+        <div class="kpi"><small>${t("مستنية الحساب","Awaiting payment")}</small><b class="num">${M.num(dueTables)}</b></div>
+      </div></div>
+    </aside>
+  </div>`;
+  document.querySelectorAll("[data-table]").forEach(b => b.onclick = () => drawer(+b.dataset.table));
+  document.getElementById("bRefresh").onclick = load;
+  document.getElementById("bNewCode").onclick = () => { if(confirm(t("عمل كود جديد؟ الكود القديم هيبطل فوراً.","Generate a new code? The old one stops working immediately."))) ensureCode(true); };
+  document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); render(); };
+  document.getElementById("bTheme").onclick = () => { M.toggleTheme(); render(); };
+  const box = document.getElementById("qr"); if(box) box.dataset.code = ""; drawCode();
 }
-document.addEventListener("keydown",(e)=>{
-  if(e.key==="Escape" && s.drawerOpen){ s.drawerOpen=false; render(); }
-});
 
-/* realtime subscription with an actual connection-status readout + auto-reconnect */
-function subscribeLive(){
-  s.live="connecting"; render();
-  if(liveChannel){ try{ s.sb.removeChannel(liveChannel); }catch(e){} }
-  let debounce=null;
-  liveChannel=s.sb.channel("rf-cashier-live")
-    .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>{
-      clearTimeout(debounce); debounce=setTimeout(fetchOrders,500);
-    })
-    .subscribe((status)=>{
-      if(status==="SUBSCRIBED"){ s.live="online"; clearTimeout(reconnectTimer); }
-      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
-        s.live="offline";
-        clearTimeout(reconnectTimer);
-        reconnectTimer=setTimeout(subscribeLive,4000);
-      }
-      render();
-    });
+function drawer(n, keep){
+  S.sel = n; const s = sessionFor(n), lo = liveOrders(s), d = document.getElementById("drawer");
+  const total = lo.reduce((a,o)=>a+Number(o.total),0), due = dueOf(s), unpaidIds = lo.filter(o=>o.payment_status!=="paid").map(o=>o.id);
+  d.innerHTML = `
+    <div class="sheet-head"><span class="tno" style="background:var(--lime-500);color:var(--lime-ink);font-weight:900;border-radius:12px;padding:4px 12px;font-size:20px">${M.pad(n)}</span>
+      <h3>${t("ترابيزة","Table")} ${M.num(n)}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" onclick="Milex.close('drawer');S.sel=null">${I("x")}</button></div>
+    <div class="sheet-body">
+      ${!s || !lo.length ? `<div class="empty">${I("table")}<div>${t("الترابيزة فاضية","This table is free")}</div></div>` : `
+      ${s.bill_requested_at?`<div class="alert al-bill" style="margin-bottom:10px;cursor:default">${I("receipt")} ${t("طلبت الحساب","Bill requested")} ${M.ago(s.bill_requested_at)}<span class="spacer"></span><button class="btn btn-sm" data-clear="bill_requested_at">${I("check")}</button></div>`:""}
+      ${s.waiter_called_at?`<div class="alert al-waiter" style="margin-bottom:10px;cursor:default">${I("hand")} ${t("بتنادي جرسون","Calling a waiter")} ${M.ago(s.waiter_called_at)}<span class="spacer"></span><button class="btn btn-sm" data-clear="waiter_called_at">${I("check")}</button></div>`:""}
+      ${lo.map(o=>`<div class="ol"><div class="row"><b>#${o.id}</b><span class="muted" style="font-size:13px">${M.time(o.created_at)}</span><span class="spacer"></span>${M.statusBadge(o.status)} ${M.payBadge(o.payment_status)}</div>
+        <ul>${o.order_items.map(i=>`<li><span>${M.num(i.quantity)}× ${M.esc(M.itemName(i))}</span><span class="num">${M.money(i.price*i.quantity)}</span></li>`).join("")}</ul>
+        <div class="divider" style="margin:8px 0"></div><div class="row"><b class="num">${M.money(o.total)}</b><span class="spacer"></span>
+        ${o.payment_status==="paid" ? `<span class="muted" style="font-size:13px">${M.methodLabel(o.payment_method)} · ${M.time(o.paid_at)}</span>` : `<button class="btn btn-sm" data-pay1="${o.id}">${I("cash")} ${t("تحصيل الطلب ده","Collect this order")}</button>`}</div></div>`).join("")}
+      <div class="card card-pad" style="margin-top:6px"><div class="sumrow"><span>${t("الإجمالي","Total")}</span><span class="num">${M.money(total)}</span></div>
+        <div class="sumrow" style="color:var(--green-500)"><span>${t("مدفوع","Paid")}</span><span class="num">${M.money(total-due)}</span></div>
+        <div class="sumrow big"><span>${t("المتبقي","Remaining")}</span><span class="num">${M.money(due)}</span></div></div>`}
+    </div>
+    ${s && lo.length ? `<div class="sheet-foot stack">
+      ${due>0?`<div class="actions-grid"><button class="btn btn-accent btn-lg" id="dCash">${I("cash")} ${t("تحصيل كاش","Collect cash")}</button><button class="btn btn-primary btn-lg" id="dCard">${I("card")} ${t("ماكينة الكارت","Card (POS)")}</button></div>`:""}
+      <div class="actions-grid"><button class="btn" id="dPrint">${I("print")} ${t("طباعة الفاتورة","Print receipt")}</button><button class="btn btn-danger" id="dClose">${I("lock")} ${t("قفل الترابيزة","Close table")}</button></div></div>` : ""}`;
+  if(!keep) M.open("drawer");
+  const q = x => d.querySelector(x);
+  q("#dCash") && (q("#dCash").onclick = () => { if(confirm(t(`تأكيد تحصيل ${M.money(due)} كاش من ترابيزة ${n}؟`,`Confirm ${M.money(due)} cash from table ${n}?`))) payOrders(unpaidIds,"cash"); });
+  q("#dCard") && (q("#dCard").onclick = () => { if(confirm(t(`تأكيد تحصيل ${M.money(due)} بالكارت؟`,`Confirm ${M.money(due)} by card?`))) payOrders(unpaidIds,"card"); });
+  q("#dPrint") && (q("#dPrint").onclick = () => printReceipt(n));
+  q("#dClose") && (q("#dClose").onclick = () => closeSession(s.id));
+  d.querySelectorAll("[data-pay1]").forEach(b => b.onclick = () => payOrders([+b.dataset.pay1],"cash"));
+  d.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => clearSignal(s.id, b.dataset.clear));
 }
+document.getElementById("veil").onclick = () => { M.close(); S.sel = null; };
 
-async function init(){
-  if(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY){
-    s.sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-    await Promise.all([ensureHourlyQR(),fetchOrders()]);
-    subscribeLive();
-  }else{
-    render();
-  }
-  // once a second: tick the countdown text + progress bar; only trigger
-  // a full QR refresh + re-render when the current code actually expires
-  setInterval(()=>{
-    s.now=new Date();
-    if(s.qr.expiresAt && s.now>=s.qr.expiresAt){ ensureHourlyQR(); return; }
-    const bar=document.getElementById("qrBar");
-    const warn=s.qr.expiresAt && (s.qr.expiresAt-s.now)<60000;
-    if(bar){ bar.style.width=qrProgress()+"%"; bar.classList.toggle("warn",warn); }
-    const cnt=document.getElementById("qrCount");
-    if(cnt){ cnt.innerHTML=`${ICONS.clock}<span class="tnum">${fmtCountdown()}</span>`; cnt.classList.toggle("warn",warn); }
-  },1000);
-}
-
-init();
+M.staffGate({ roles:["cashier","manager"], screen: t("شاشة الكاشير","Cashier"), onReady: ctx => {
+  S.staff = ctx.staff; render(); load(); ensureCode();
+  M.live("milex-cashier", ["orders","table_sessions"], load, st => { if(st!==S.live){ S.live = st; render(); } });
+}});
 </script>
 </body>
 </html>

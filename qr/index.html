@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milex — كروت QR للترابيزات</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/milex.css">
+<style>
+body{background:var(--bg)}
+.tool{position:sticky;top:0;z-index:5;background:var(--navy-900);color:#fff}
+.tool .bar{display:flex;align-items:center;gap:12px;padding:12px 22px;flex-wrap:wrap}
+.tool .brand img{height:28px}
+.tool .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.tool .seg button{border:0;background:transparent;color:#C9D6F0;padding:7px 13px;border-radius:9px;font-weight:800}
+.tool .seg button.on{background:var(--lime-500);color:var(--lime-ink)}
+.intro{max-width:1100px;margin:22px auto 0;padding:0 22px;color:var(--muted);font-weight:700}
+.sheetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;max-width:1100px;margin:18px auto 40px;padding:0 22px}
+.sheetgrid figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}
+.sheetgrid img{width:100%;border-radius:10px}
+.sheetgrid figcaption{display:flex;gap:6px;justify-content:center;margin-top:8px}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:#fff}.tool,.intro,figcaption{display:none!important}
+  .sheetgrid{display:grid;max-width:none;margin:0;padding:0;gap:0}
+  .sheetgrid figure{border:0;border-radius:0;padding:0;page-break-inside:avoid;break-inside:avoid;outline:1px dashed #bbb;outline-offset:-1px}
+  .sheetgrid img{border-radius:0}
+  body.a6 .sheetgrid{grid-template-columns:105mm 105mm}body.a6 figure{width:105mm;height:148.5mm}body.a6 img{width:105mm;height:148.5mm}
+  body.a6 figure:nth-child(4n){break-after:page}
+  body.a5 .sheetgrid{grid-template-columns:148.5mm}body.a5 .sheetgrid{justify-content:center}body.a5 figure{width:148.5mm;height:210mm}body.a5 img{width:148.5mm;height:210mm}
+  body.a5 .sheetgrid{grid-template-columns:148.5mm;padding-inline-start:30.75mm}
+  body.a5 figure:nth-child(1n){break-after:page}
+}
+</style>
+</head>
+<body class="a6">
+<div class="tool no-print"><div class="bar">
+  <a class="brand" href="../manager.html#tables"><img src="../assets/img/logo-light.png" alt="Milex"></a>
+  <b>كروت QR للترابيزات</b><span class="spacer"></span>
+  <div class="seg"><button class="on" data-size="a6">٤ في الصفحة (A6)</button><button data-size="a5">كارت كبير (A5)</button></div>
+  <button class="btn btn-accent" onclick="window.print()">اطبع الكل</button>
+</div><div class="lime-bar"></div></div>
+<p class="intro">كل كارت بيفتح منيو ميلكس على رقم الترابيزة بتاعته. اطبعهم على ورق مقوّى، أو نزّل أي كارت لوحده كصورة.</p>
+<div class="sheetgrid" id="grid"></div>
+<script>
+const g = document.getElementById("grid");
+for(let n=1;n<=30;n++){ const p = String(n).padStart(2,"0");
+  g.insertAdjacentHTML("beforeend", `<figure><img src="table-${p}.png" alt="ترابيزة ${n}" loading="lazy"><figcaption>
+    <a class="btn btn-sm" href="table-${p}.png" download="milex-table-${p}.png">تنزيل ترابيزة ${n}</a></figcaption></figure>`); }
+document.querySelectorAll("[data-size]").forEach(b => b.onclick = () => {
+  document.body.className = b.dataset.size; document.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x===b)); });
+</script>
+</body>
+</html>

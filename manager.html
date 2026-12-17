@@ -1,1264 +1,404 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1c2422">
-<title>RestoFlow — لوحة المدير</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milex — لوحة المدير</title>
+<meta name="theme-color" content="#061E48">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/milex.css">
 <style>
-/*
-  DESIGN CONCEPT — "The Ledger"
-  Same paper-and-steel world as the kitchen screen, read from the office instead
-  of the pass: a dark nightly-report band up top with the headline number, then
-  a light ledger of hairline-ruled panels below. Charts and receipt rows share
-  one ruled-paper logic instead of a grid of identical shadowed cards.
-*/
-:root{
-  --bg:#eef1ef;
-  --panel:#ffffff;
-  --panel2:#fbfcfb;
-  --line:#d7ddda;
-  --line-soft:#e2e7e4;
-  --text:#202725;
-  --text-dim:#4c5652;
-  --muted:#7e8a85;
-  --muted-dim:#a8b2ad;
-  --top-bg:rgba(255,255,255,.92);
-
-  --ink:#1c2422;
-  --ink2:#26302c;
-
-  --steel:#2f6f7a;
-  --steel-dim:#1f4d55;
-  --steel-tint:#e0eef0;
-
-  --amber:#c9862c;
-  --amber-dim:#96691f;
-  --amber-tint:#faf0dd;
-
-  --ember:#c23b2b;
-  --ember-dim:#8f2a1e;
-  --ember-tint:#fbe6e2;
-
-  --font-body:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;
-  --font-num:'JetBrains Mono',ui-monospace,monospace;
-}
-[data-theme="dark"]{
-  --bg:#121716;
-  --panel:#1b201f;
-  --panel2:#212724;
-  --line:#2b3230;
-  --line-soft:#242b29;
-  --text:#e7ece9;
-  --text-dim:#b5bfba;
-  --muted:#889390;
-  --muted-dim:#5c655f;
-  --top-bg:rgba(18,23,22,.88);
-
-  --ink:#0e1211;
-  --ink2:#171d1a;
-
-  --steel-tint:#173238;
-  --amber-tint:#2e2410;
-  --ember-tint:#301813;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--text);transition:background .2s,color .2s}
-button{font:inherit;cursor:pointer}
-input{font:inherit}
-
-/* ============ TOP ============ */
-.top{position:sticky;top:0;z-index:20;background:var(--top-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:13px 4vw;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(150deg,var(--ink2),var(--ink));display:grid;place-items:center;color:var(--amber);font-size:19px;font-weight:800;border:1px solid var(--line)}
-.brand b{font-weight:700;font-size:16px;display:block}
-.brand small{color:var(--muted);font-weight:500;font-size:12px}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--text);transition:border-color .15s}
-.btn:hover{border-color:var(--muted-dim)}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.55;cursor:default}
-.btn.dark{background:var(--ink);color:var(--amber);border-color:var(--ink)}
-.btn.icon{width:38px;padding:9px 0;text-align:center}
-.snd{display:flex;align-items:center;gap:7px;user-select:none}
-.snd input{width:16px;height:16px;accent-color:var(--amber)}
-
-.container{max-width:1280px;margin:auto;padding:26px 4vw 10px}
-
-/* ============ RANGE BAR ============ */
-.rangebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.segmented{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
-.segmented button{border:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600}
-.segmented button.active{background:var(--ink);color:var(--amber)}
-.rangebar .note{color:var(--muted);font-size:12px}
-.sync-note{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
-.sync-note button{border:none;background:transparent;color:var(--steel-dim);font-weight:700;font-size:12px;padding:2px}
-[data-theme="dark"] .sync-note button{color:#8fdba9}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--muted-dim);border-top-color:var(--steel);border-radius:50%;animation:spin .7s linear infinite;flex:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ============ BANNERS ============ */
-.banner{border-radius:12px;padding:11px 14px;font-size:12.5px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start;line-height:1.6}
-.banner.warn{background:var(--amber-tint);color:var(--amber-dim);border:1px solid #c9862c55}
-.banner.err{background:var(--ember-tint);color:var(--ember-dim);border:1px solid #c23b2b55}
-.banner .x{margin-inline-start:auto;border:none;background:transparent;color:inherit;font-size:13px;opacity:.7;flex:none}
-
-/* ============ HERO LEDGER HEAD ============ */
-.hero{background:linear-gradient(128deg,var(--ink),var(--ink2));color:#eef1ee;border-radius:20px;padding:28px 30px;margin-bottom:16px;position:relative;overflow:hidden;transition:opacity .2s}
-.hero::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#c9862c33,transparent 70%)}
-.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;position:relative}
-.hero-label{color:#c7cfcb;font-size:13.5px;font-weight:500}
-.hero-num-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.hero-num{font-family:var(--font-num);font-size:clamp(34px,6vw,54px);font-weight:700;letter-spacing:.5px;margin:6px 0 2px;color:#fff}
-.delta{font-family:var(--font-num);font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
-.delta.up{background:#3f966033;color:#8fdba9}
-.delta.down{background:#c23b2b33;color:#f3aca0}
-.hero-sub{color:#aeb8b3;font-size:13.5px}
-.hero-pills{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #ffffff1f;position:relative}
-.hero-pill{display:flex;flex-direction:column;gap:2px}
-.hero-pill span{color:#9aa6a1;font-size:12px}
-.hero-pill b{font-family:var(--font-num);font-size:19px;color:#fff;font-weight:700}
-
-/* ============ SECTIONS ============ */
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap}
-.section-title h2{margin:0;font-size:18px;font-weight:700}
-.section-title .muted{color:var(--muted);font-size:12.5px}
-.muted{color:var(--muted)}
-
-/* ============ KPI STRIP ============ */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.kpi{padding:16px 18px;border-inline-start:1px solid var(--line)}
-.kpi:first-child{border-inline-start:none}
-.kpi .lbl{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;font-weight:600}
-.kpi .dot{width:7px;height:7px;border-radius:50%;flex:none}
-.kpi.c-steel .dot{background:var(--steel)}.kpi.c-amber .dot{background:var(--amber)}.kpi.c-ember .dot{background:var(--ember)}.kpi.c-muted .dot{background:var(--muted-dim)}
-.kpi b{display:block;font-family:var(--font-num);font-size:26px;margin-top:8px;font-weight:700}
-.kpi2{margin-top:14px}
-
-/* ============ CHARTS ============ */
-.range-scope{transition:opacity .15s}
-.range-scope.loading{opacity:.45;pointer-events:none}
-.charts{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
-.chart-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.chart-panel h3{margin:0 0 2px;font-size:14.5px;font-weight:700}
-.chart-panel .cap{color:var(--muted);font-size:12px;margin-bottom:10px}
-.chart-box{position:relative;height:220px}
-.chart-box.tall{height:260px}
-.charts-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.charts-row3{margin-top:14px}
-
-/* ============ ORDERS TOOLBAR ============ */
-.orders-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 0}
-.search-box{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--panel2)}
-.search-box input{border:none;background:transparent;outline:none;color:var(--text);width:100%;font-size:13.5px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--panel2);padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
-.chip.active{background:var(--ink);color:var(--amber);border-color:var(--ink)}
-.list-note{color:var(--muted);font-size:12px;padding:2px 2px 4px}
-
-/* ============ MONTHLY COMPARISON ============ */
-.month-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;border-top:1px dashed var(--line-soft)}
-.month-row:first-child{border-top:none}
-.month-row.current{background:var(--steel-tint);margin:0 -18px;padding-inline:20px;border-radius:10px;border-top-color:transparent}
-.month-row.current+.month-row{border-top-color:transparent}
-.month-row .m-left{display:flex;align-items:center;gap:12px}
-.m-rank{font-family:var(--font-num);font-size:12px;font-weight:700;color:var(--muted-dim);width:22px;flex:none;text-align:center}
-.month-row .m-label{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px}
-.m-best-badge{font-size:10.5px;font-weight:700;background:var(--amber-tint);color:var(--amber-dim);border-radius:999px;padding:2px 8px;display:inline-flex;align-items:center;gap:3px}
-.m-current-badge{font-size:10.5px;font-weight:700;background:var(--steel);color:#fff;border-radius:999px;padding:2px 8px}
-.month-row .m-sub{color:var(--muted);font-size:12px;margin-top:2px}
-.month-row .m-right{text-align:end}
-.month-row .m-rev{font-family:var(--font-num);font-weight:700;font-size:15px}
-.delta-mini{font-family:var(--font-num);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
-.delta-mini.up{background:#e3f1e6;color:#276b3f}
-.delta-mini.down{background:var(--ember-tint);color:var(--ember-dim)}
-[data-theme="dark"] .delta-mini.up{background:#1e3324;color:#8fdba9}
-[data-theme="dark"] .month-row.current{background:#173238}
-
-/* ============ LEDGER: ORDERS ============ */
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 18px 12px;margin-top:14px}
-.orders{display:flex;flex-direction:column}
-.order{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 2px;border-top:1px dashed var(--line-soft);border-inline-start:3px solid transparent;transition:border-color .3s,background .3s}
-.order:first-child{border-top:none}
-.order.late{border-inline-start-color:var(--ember);background:var(--ember-tint)}
-.late-tag{display:none;align-items:center;gap:5px;color:var(--ember-dim);font-size:11.5px;font-weight:700;margin-inline-start:8px}
-.order.late .late-tag{display:inline-flex}
-.order-id{font-family:var(--font-num);color:var(--muted);font-size:12px}
-.order-table{font-weight:700;font-size:15px;margin-inline-start:6px}
-.order-items{color:var(--text-dim);font-size:13.5px;margin-top:4px}
-.order-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.order-actions .btn{padding:7px 11px;font-size:12.5px}
-.order-right{text-align:end}
-.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
-.status i{width:6px;height:6px;border-radius:50%}
-.s-new{background:var(--steel-tint);color:var(--steel-dim)}.s-new i{background:var(--steel)}
-.s-prep{background:var(--amber-tint);color:var(--amber-dim)}.s-prep i{background:var(--amber)}
-.s-ready{background:var(--ember-tint);color:var(--ember-dim)}.s-ready i{background:var(--ember)}
-.s-served{background:var(--line-soft);color:var(--text-dim)}.s-served i{background:var(--muted-dim)}
-.s-paid{background:#e3f1e6;color:#276b3f}.s-paid i{background:#3f9660}
-[data-theme="dark"] .s-paid{background:#1e3324;color:#8fdba9}
-.order-total{font-family:var(--font-num);margin-top:8px;font-weight:700}
-.empty-note{text-align:center;padding:40px;color:var(--muted-dim)}
-
-/* ============ TABLES ============ */
-.table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px}
-.table-card{border:1px solid var(--line);padding:12px 10px;border-radius:12px;text-align:center;background:var(--panel2);border-top:3px solid var(--muted-dim)}
-.table-card.active{border-top-color:var(--amber);background:var(--amber-tint)}
-.table-card strong{font-size:14px}
-.table-card small{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
-.table-card.active small{color:var(--amber-dim)}
-.table-orders-btn{display:block;width:100%;margin-top:9px;padding:7px 6px;font-size:12px;background:var(--panel)}
-
-/* ============ QR ============ */
-.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.qr-card{border:1px solid var(--line);border-radius:14px;padding:15px;text-align:center;background:var(--panel2)}
-.qr-box{display:grid;place-items:center;min-height:150px;margin:8px 0;background:#fff;border-radius:10px;padding:8px}
-.qr-link{font-size:11.5px;word-break:break-all;color:var(--muted)}
-.qr-card .actions{justify-content:center;margin-top:9px}
-
-/* ============ MODAL ============ */
-.modal-veil{position:fixed;inset:0;background:#1c242299;backdrop-filter:blur(2px);z-index:50;opacity:0;pointer-events:none;transition:opacity .18s}
-.modal-veil.open{opacity:1;pointer-events:auto}
-.modal{position:fixed;inset-inline-end:0;top:0;bottom:0;width:min(440px,92vw);background:var(--bg);z-index:51;box-shadow:-18px 0 40px -20px #1c242255;
-  transform:translateX(var(--slide-off,100%));transition:transform .22s ease;display:flex;flex-direction:column;overflow:hidden}
-html[dir="rtl"] .modal{--slide-off:-100%}
-.modal.open{transform:translateX(0)}
-.modal-head{background:var(--ink);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
-.modal-head h3{margin:0;font-size:16px}
-.modal-head .muted{color:#9aa6a1;font-size:12px}
-.modal-close{border:1px solid #ffffff33;background:transparent;color:#fff;width:32px;height:32px;border-radius:9px;font-size:16px;line-height:1;flex:none}
-.modal-body{padding:14px 18px 24px;overflow-y:auto;flex:1}
-.modal-body .order{padding:13px 2px}
-.modal-empty{text-align:center;color:var(--muted-dim);padding:36px 10px;display:flex;flex-direction:column;align-items:center;gap:10px}
-
-footer{padding:34px 4vw;color:var(--muted-dim);text-align:center;font-size:12.5px}
-
-@media(max-width:900px){.charts{grid-template-columns:1fr}.charts-row2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(3){border-inline-start:none}}
-@media(max-width:640px){.order{grid-template-columns:1fr}.order-right{text-align:start;margin-top:8px}.hero-pills{gap:14px}}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.side{background:var(--surface);border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:11px 14px;border-radius:12px;font-weight:800;color:var(--ink-2);text-align:start}
+.nav button svg{width:20px;height:20px}
+.nav button:hover{background:var(--blue-50)}
+.nav button.on{background:var(--navy-700);color:#fff}
+.nav button.on svg{color:var(--lime-400)}
+.nav .sep{font-size:11.5px;font-weight:900;color:var(--muted);padding:14px 14px 4px;letter-spacing:.04em}
+.side .screens a{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;font-weight:700;color:var(--ink-2);text-decoration:none;font-size:14px}
+.side .screens a:hover{background:var(--blue-50)}.side .screens a svg{width:18px;height:18px}
+.main{padding:22px clamp(16px,2.6vw,34px) 40px;min-width:0}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{margin:0;font-size:24px;font-weight:900}
+.ph p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 13px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--navy-700);color:#fff}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.k{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;position:relative;overflow:hidden}
+.k small{color:var(--muted);font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px}
+.k small svg{width:16px;height:16px}
+.k b{display:block;font-size:26px;font-weight:900;margin-top:6px;line-height:1.2}
+.k .delta{font-size:12.5px;font-weight:800;margin-top:4px}
+.k .delta.up{color:var(--green-500)}.k .delta.down{color:var(--red-500)}
+.k.hero{background:linear-gradient(150deg,var(--navy-800),var(--navy-700) 60%,var(--blue-600));color:#fff;border:0}
+.k.hero small{color:#BFD0F0}.k.hero b{color:var(--lime-400);font-size:30px}
+.k.hero:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(179,221,11,.14);top:-50px;inset-inline-end:-40px}
+.cgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
+.panel h3{margin:0 0 12px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.panel h3 small{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:12.5px}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s6{grid-column:span 6}.s12{grid-column:span 12}
+.chart{position:relative;height:270px}
+.rank{display:flex;flex-direction:column;gap:10px}
+.rank .r{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.rank .r i{display:block;height:7px;border-radius:9px;background:var(--line-2);margin-top:5px;overflow:hidden}
+.rank .r i span{display:block;height:100%;background:linear-gradient(90deg,var(--lime-500),var(--lime-400));border-radius:9px}
+.rank .no{width:28px;height:28px;border-radius:9px;background:var(--blue-50);color:var(--navy-700);display:grid;place-items:center;font-weight:900;font-size:13px}
+html.dark .rank .no{color:var(--lime-400)}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{text-align:start;font-size:12.5px;color:var(--muted);font-weight:800;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:hover td{background:var(--surface-2)}
+.tbl-wrap{overflow:auto}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mi{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.mi .im{aspect-ratio:16/10;background:var(--blue-50);position:relative}
+.mi .im img{width:100%;height:100%;object-fit:cover}
+.mi .im .flags{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:6px}
+.mi.off .im img{filter:grayscale(1);opacity:.55}
+.mi .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.mi h4{margin:0;font-size:16px;font-weight:900}
+.mi .row2{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.qc{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center}
+.qc .qbox{background:#fff;border-radius:14px;padding:10px;width:fit-content;margin:10px auto}
+.qc .qbox img,.qc .qbox canvas{width:140px!important;height:140px!important}
+.qc .lnk{font-size:11.5px;color:var(--muted);word-break:break-all;direction:ltr;margin-bottom:10px}
+.qc .acts{display:flex;gap:6px;justify-content:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:span 2}
+.imgpick{display:flex;gap:12px;align-items:center}
+.imgpick img{width:88px;height:88px;border-radius:14px;object-fit:cover;background:var(--blue-50);flex:none}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-weight:700}
+.pill-role{font-weight:800}
+.hide-sm{}
+@media(max-width:1200px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.s8,.s4,.s6{grid-column:span 12}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:10px}
+  .nav{flex-direction:row;overflow:auto}.nav .sep,.side .screens{display:none}.nav button{white-space:nowrap}.hide-sm{display:none}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
 </style>
 </head>
-<body><div id="app"></div>
+<body>
+<div id="app"></div>
+<div class="veil" id="veil" onclick="Milex.close()"></div>
+<div class="sheet center" id="modal"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/core.js"></script>
 <script>
-const CONFIG={
-  SUPABASE_URL:"https://rovuwlpkmscspjdtjipl.supabase.co",
-  SUPABASE_ANON_KEY:"sb_publishable_slGnzuYx_rVNKPL1AoCMbw_thK-RMJ9",
-  RESTAURANT_NAME:"RestoFlow", CURRENCY:"ج.م", TABLES:30, DEFAULT_LANGUAGE:"ar",
-  // Change this to the URL of your menu.html page (customer ordering page).
-  MENU_URL:"https://abdo-8-mamoon.github.io/Menu/",
-  LATE_MINUTES:15, // an active order (new/preparing/ready) older than this is flagged late
-  RANGE_PAGE_SIZE:1000,   // rows per page when paging through a date range
-  RANGE_MAX_ROWS:5000,    // safety cap per range query before we warn about truncation
-  EXPORT_MAX_ROWS:20000,  // safety cap specifically for CSV export (can be larger)
-  MONTHLY_LOOKBACK_MONTHS:12 // how many past months to show in the monthly comparison
-};
+const M = Milex, t = M.t, I = M.icon, C = M.cfg;
+const S = { staff:null, tab: location.hash.slice(1) || "overview", range:"7d", orders:[], prev:[], menu:[], cats:[], team:[], live:"online",
+  ofilter:"all", oq:"", charts:{} };
+const NAV = [
+  ["overview","chart",["نظرة عامة","Overview"]],
+  ["orders","receipt",["الطلبات","Orders"]],
+  ["menu","utensils",["المنيو","Menu"]],
+  ["tables","qr",["الترابيزات و QR","Tables & QR"]],
+  ["staff","users",["الموظفين","Staff"]]
+];
 
-let s={
-  lang:CONFIG.DEFAULT_LANGUAGE, sb:null, charts:{}, openTable:null,
-  view:"dashboard", // "dashboard" | "months" | "tables" | "qr"
-  range:"all", search:"", statusFilter:"all",
-  theme: localStorage.getItem("rf_theme") || "light",
-  sound:true, lateIds:new Set(),
-
-  liveOrders:[],          // active orders (new/preparing/ready) — unbounded by date, always "now"
-  rangeOrders:[],         // orders inside the selected date range — server-filtered, paged
-  rangeTruncated:false,   // true if the range query hit RANGE_MAX_ROWS
-  prevRevenue:0,          // paid revenue for the period right before the selected range (for the delta badge)
-  weekRevenue:[],         // always-trailing-7-days paid orders, independent of the selected range
-  monthlyData:[],         // paid orders over the last MONTHLY_LOOKBACK_MONTHS months, for month-over-month comparison
-  monthlyTruncated:false,
-  tableHistory:{table:null, orders:[], loading:false, truncated:false},
-
-  loading:{live:false, range:false},
-  lastSync:null,
-  error:null
-};
-
-const t=(a,e)=>s.lang==="ar"?a:e;
-const money=n=>`${Number(n||0).toLocaleString(s.lang==="ar"?"ar-EG":"en-US")} ${CONFIG.CURRENCY}`;
-const STATUS_META={
-  new:["جديد","New","s-new"], preparing:["قيد التحضير","Preparing","s-prep"],
-  ready:["جاهز","Ready","s-ready"], served:["تم التقديم","Served","s-served"],
-  paid:["مدفوع","Paid","s-paid"]
-};
-const ACTIVE_STATUSES=["new","preparing","ready"];
-
-/* ---------------- date helpers ----------------
-   localDayKey() groups a timestamp by the day it falls on in the VIEWER's
-   local timezone. It is used everywhere a chart needs to bucket rows "by
-   day", so the bucket a row lands in always matches the label shown under
-   it (also computed from getFullYear/getMonth/getDate — i.e. local time).
-   Using toISOString().slice(0,10) here would bucket by UTC day while the
-   label stays local, which silently splits/merges same-day rows across
-   two visually-identical labels whenever local time is ahead of UTC
-   (e.g. Egypt, UTC+2/+3) — that's the "two Sep 1 points" bug. */
-function localDayKey(d){
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
-
-/* ---------------- sound (generated tone, no external files) ---------------- */
-let audioCtx=null;
-function beep(){
-  if(!s.sound)return;
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    const now=audioCtx.currentTime;
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type="sine"; o.frequency.value=660;
-    g.gain.setValueAtTime(0.0001,now);
-    g.gain.exponentialRampToValueAtTime(0.3,now+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(now); o.stop(now+0.24);
-  }catch(e){}
-}
-
-/* ---------------- date range ---------------- */
-function rangeBounds(range){
-  const now=new Date();
-  if(range==="today"){ const start=new Date(now); start.setHours(0,0,0,0); return [start,new Date(start.getTime()+86400000)]; }
-  if(range==="week"){ const start=new Date(now); start.setDate(start.getDate()-6); start.setHours(0,0,0,0); return [start,new Date(now.getTime()+1)]; }
-  if(range==="month"){ const start=new Date(now.getFullYear(),now.getMonth(),1); return [start,new Date(now.getTime()+1)]; }
-  return [null,null];
-}
-function prevRangeBounds(range){
-  const [start,end]=rangeBounds(range);
-  if(!start)return [null,null];
-  const span=end-start;
-  return [new Date(start.getTime()-span), start];
-}
-
-/* ---------------- generic pager: walks a Supabase query in pages instead of relying on a single limit() ---------------- */
-async function fetchAllPaged(buildQuery,{pageSize=CONFIG.RANGE_PAGE_SIZE,maxRows=CONFIG.RANGE_MAX_ROWS}={}){
-  let rows=[], from=0, truncated=false;
+/* ---------------- data ---------------- */
+function rangeStart(r){ const d = new Date(); d.setHours(0,0,0,0);
+  if(r==="today") return d; if(r==="7d"){ d.setDate(d.getDate()-6); return d; } if(r==="30d"){ d.setDate(d.getDate()-29); return d; }
+  if(r==="month"){ d.setDate(1); return d; } if(r==="year"){ d.setMonth(0,1); return d; } return d; }
+function rangeDays(r){ return Math.max(1, Math.round((Date.now() - rangeStart(r)) / 864e5)); }
+async function fetchOrders(from, to){
+  let all = [], page = 0;
   while(true){
-    const {data,error}=await buildQuery(from, from+pageSize-1);
-    if(error) throw error;
-    rows=rows.concat(data||[]);
-    if(!data || data.length<pageSize) break;
-    from+=pageSize;
-    if(rows.length>=maxRows){ truncated=true; break; }
+    let q = M.sb.from("orders").select("id,table_number,total,status,payment_status,payment_method,note,created_at,started_at,ready_at,served_at,paid_at,order_items(name_ar,name_en,quantity,price)")
+      .gte("created_at", from.toISOString()).order("created_at",{ascending:false}).range(page*1000, page*1000+999);
+    if(to) q = q.lt("created_at", to.toISOString());
+    const r = await q; if(r.error){ M.toast(r.error.message, true); break; }
+    all = all.concat(r.data||[]); if(!r.data || r.data.length < 1000) break; page++;
   }
-  return {rows,truncated};
+  return all;
 }
-
-/* ---------------- live (unbounded by date) — kitchen/table state, late alerts ---------------- */
-async function fetchLiveOrders(){
-  if(!s.sb)return;
-  s.loading.live=true;
-  try{
-    const {data,error}=await s.sb.from("orders").select("*,order_items(*)")
-      .in("status",ACTIVE_STATUSES).order("created_at",{ascending:false}).limit(500);
-    if(error)throw error;
-    s.liveOrders=data||[];
-  }catch(e){ s.error=e.message||String(e); }
-  s.loading.live=false;
+async function loadOrders(){
+  const from = rangeStart(S.range), span = Date.now() - from;
+  const [cur, prev] = await Promise.all([fetchOrders(from), fetchOrders(new Date(from - span), from)]);
+  S.orders = cur; S.prev = prev;
 }
-
-/* ---------------- range-scoped orders — this is the real fix for the old limit(300) issue:
-   instead of slicing a locally-cached 300-row array, we ask Postgres for exactly the rows
-   inside [start,end) and page through them. ---------------- */
-async function fetchRangeOrders(range){
-  if(!s.sb)return;
-  s.loading.range=true;
-  try{
-    const [start,end]=rangeBounds(range);
-    const {rows,truncated}=await fetchAllPaged((from,to)=>{
-      let q=s.sb.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).range(from,to);
-      if(start) q=q.gte("created_at",start.toISOString()).lt("created_at",end.toISOString());
-      return q;
-    });
-    s.rangeOrders=rows; s.rangeTruncated=truncated;
-    s.error=null;
-  }catch(e){ s.error=e.message||String(e); }
-  s.loading.range=false;
+async function loadMenu(){
+  const [m,c] = await Promise.all([M.sb.from("menu_items").select("*").order("sort_order").order("id"), M.sb.from("menu_categories").select("*").order("sort_order")]);
+  S.menu = m.data || []; S.cats = c.data || [];
 }
+async function loadTeam(){ const r = await M.sb.from("staff").select("*").order("created_at"); S.team = r.data || []; }
+async function refresh(){ await Promise.all([loadOrders(), loadMenu(), loadTeam()]); render(); }
 
-/* ---------------- previous-period revenue, for the ▲/▼ delta badge ---------------- */
-async function fetchPrevRevenue(range){
-  if(!s.sb || range==="all"){ s.prevRevenue=0; return; }
-  const [pstart,pend]=prevRangeBounds(range);
-  if(!pstart){ s.prevRevenue=0; return; }
-  try{
-    const {rows}=await fetchAllPaged((from,to)=>s.sb.from("orders").select("total,status,created_at")
-      .eq("status","paid").gte("created_at",pstart.toISOString()).lt("created_at",pend.toISOString()).range(from,to));
-    s.prevRevenue=rows.reduce((a,o)=>a+Number(o.total||0),0);
-  }catch(e){ /* non-fatal — delta badge just won't show */ }
+/* ---------------- analytics ---------------- */
+const valid = list => list.filter(o => o.status !== "cancelled");
+const revenue = list => list.filter(o => o.payment_status === "paid").reduce((a,o)=>a+Number(o.total),0);
+function delta(cur, prev){ if(!prev) return ""; const d = (cur-prev)/prev*100; const up = d >= 0;
+  return `<div class="delta ${up?"up":"down"}">${up?"▲":"▼"} ${M.num(Math.abs(d).toFixed(0))}% ${t("عن الفترة اللي قبلها","vs previous period")}</div>`; }
+function avgPrep(list){ const m = list.filter(o=>o.ready_at).map(o=>(new Date(o.ready_at)-new Date(o.created_at))/60000).filter(x=>x>=0&&x<240);
+  return m.length ? m.reduce((a,b)=>a+b,0)/m.length : null; }
+function byDay(list){
+  const days = rangeDays(S.range) <= 1 ? 1 : rangeDays(S.range), start = rangeStart(S.range), out = [];
+  if(S.range === "today"){ for(let h=0;h<24;h++) out.push({ k:h, label:`${M.pad(h)}:00`, v:0 });
+    list.filter(o=>o.payment_status==="paid").forEach(o=>{ out[new Date(o.created_at).getHours()].v += Number(o.total); }); return out; }
+  for(let i=0;i<days;i++){ const d = new Date(start); d.setDate(d.getDate()+i); out.push({ k:d.toDateString(), label:d.toLocaleDateString(M.locale(),{day:"numeric",month:"short"}), v:0 }); }
+  list.filter(o=>o.payment_status==="paid").forEach(o=>{ const x = out.find(z=>z.k===new Date(o.created_at).toDateString()); if(x) x.v += Number(o.total); });
+  return out;
 }
+function topItems(list){ const m = {}; valid(list).forEach(o=>o.order_items.forEach(i=>{ const k = i.name_en || i.name_ar; m[k] = m[k] || { ...i, qty:0, rev:0 }; m[k].qty += i.quantity; m[k].rev += i.quantity*Number(i.price); }));
+  return Object.values(m).sort((a,b)=>b.qty-a.qty).slice(0,6); }
+function hours(list){ const h = Array(24).fill(0); valid(list).forEach(o=>h[new Date(o.created_at).getHours()]++); return h; }
+function methods(list){ const m = { cash:0, card:0, wallet:0 }; list.filter(o=>o.payment_status==="paid").forEach(o=>{ m[o.payment_method||"cash"] = (m[o.payment_method||"cash"]||0) + Number(o.total); }); return m; }
+function topTables(list){ const m = {}; list.filter(o=>o.payment_status==="paid").forEach(o=>{ m[o.table_number] = (m[o.table_number]||0)+Number(o.total); });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5); }
 
-/* ---------------- always-trailing-7-days revenue, independent of the selected range filter ---------------- */
-async function fetchWeekRevenue(){
-  if(!s.sb)return;
-  const start=new Date(); start.setDate(start.getDate()-6); start.setHours(0,0,0,0);
-  const end=new Date(); end.setDate(end.getDate()+1); end.setHours(0,0,0,0);
-  try{
-    const {rows}=await fetchAllPaged((from,to)=>s.sb.from("orders").select("total,status,created_at")
-      .eq("status","paid").gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).range(from,to));
-    s.weekRevenue=rows;
-  }catch(e){ /* non-fatal */ }
-}
-
-/* ---------------- last N months of paid revenue, for the month-over-month comparison section ---------------- */
-async function fetchMonthlyRevenue(){
-  if(!s.sb)return;
-  const start=new Date(); start.setMonth(start.getMonth()-(CONFIG.MONTHLY_LOOKBACK_MONTHS-1)); start.setDate(1); start.setHours(0,0,0,0);
-  try{
-    const {rows,truncated}=await fetchAllPaged((from,to)=>s.sb.from("orders").select("total,status,created_at")
-      .eq("status","paid").gte("created_at",start.toISOString()).range(from,to),
-      {pageSize:CONFIG.RANGE_PAGE_SIZE,maxRows:10000});
-    s.monthlyData=rows; s.monthlyTruncated=truncated;
-  }catch(e){ /* non-fatal — the monthly section just stays empty */ }
-}
-
-/* ---------------- full history for one table, fetched on demand when its modal opens ---------------- */
-async function fetchTableHistory(n){
-  s.tableHistory={table:n,orders:[],loading:true,truncated:false};
-  renderModal();
-  if(!s.sb)return;
-  try{
-    const {data,error}=await s.sb.from("orders").select("*,order_items(*)")
-      .eq("table_number",n).order("created_at",{ascending:false}).limit(200);
-    if(error)throw error;
-    s.tableHistory={table:n,orders:data||[],loading:false,truncated:(data||[]).length>=200};
-  }catch(e){
-    s.tableHistory={table:n,orders:[],loading:false,truncated:false};
-    s.error=e.message||String(e);
-  }
-  renderModal();
-}
-
-function minutesSince(dateStr){ if(!dateStr)return 0; return (Date.now()-new Date(dateStr).getTime())/60000; }
-function isLate(o){ return ACTIVE_STATUSES.includes(o.status) && minutesSince(o.created_at)>=CONFIG.LATE_MINUTES; }
-function checkLateAlerts(){
-  const activeLate=s.liveOrders.filter(isLate);
-  const newlyLate=activeLate.filter(o=>!s.lateIds.has(String(o.id)));
-  if(newlyLate.length) beep();
-  s.lateIds=new Set(activeLate.map(o=>String(o.id)));
-}
-function tickLate(){
-  document.querySelectorAll("[data-order-created]").forEach(el=>{
-    const created=el.dataset.orderCreated, status=el.dataset.orderStatus;
-    el.classList.toggle("late", ACTIVE_STATUSES.includes(status) && minutesSince(created)>=CONFIG.LATE_MINUTES);
-  });
-}
-
-/* ---------------- orchestration ---------------- */
-async function refreshAll(){
-  await Promise.all([fetchLiveOrders(), fetchRangeOrders(s.range), fetchPrevRevenue(s.range), fetchWeekRevenue(), fetchMonthlyRevenue()]);
-  s.lastSync=new Date();
-  checkLateAlerts();
-  render();
-}
-async function setRange(range){
-  s.range=range;
-  render(); // reflect the active tab + loading state immediately
-  await Promise.all([fetchRangeOrders(range), fetchPrevRevenue(range)]);
-  s.lastSync=new Date();
-  render();
-}
-
-async function init(){
-  if(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY){
-    s.sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-    await refreshAll();
-    let debounceTimer=null;
-    const scheduleRefresh=()=>{ clearTimeout(debounceTimer); debounceTimer=setTimeout(refreshAll,600); };
-    s.sb.channel("rf-manager-live")
-      .on("postgres_changes",{event:"*",schema:"public",table:"orders"},scheduleRefresh)
-      .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},scheduleRefresh)
-      .subscribe();
-  }else{
-    render();
-  }
-  setInterval(tickLate,30000);
-  setInterval(()=>{ if(s.sb) refreshAll(); },300000);
-}
-
-/* ---------------- data shaping for charts (all backed by the range-scoped / week-scoped fetches above) ---------------- */
-function rangeOrders(){ return s.rangeOrders; }
-function revenueDelta(){
-  if(s.range==="all")return null;
-  const cur=rangeOrders().filter(o=>o.status==="paid").reduce((a,o)=>a+Number(o.total||0),0);
-  const prev=s.prevRevenue;
-  if(prev===0)return cur>0?100:null;
-  return ((cur-prev)/prev)*100;
-}
-function daySpanFor(range){
-  if(range==="today")return 1;
-  if(range==="week")return 7;
-  if(range==="month")return new Date().getDate();
-  const dates=s.rangeOrders.map(o=>o.created_at?new Date(o.created_at):null).filter(Boolean);
-  if(!dates.length)return 1;
-  const earliest=new Date(Math.min(...dates.map(d=>d.getTime())));
-  return Math.max(1, Math.round((Date.now()-earliest.getTime())/86400000));
-}
-function revenueByDay(){
-  const days=[];
-  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0); days.push(d); }
-  const labels=days.map(d=>d.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{weekday:"short"}));
-  const values=days.map(d=>{
-    const next=new Date(d); next.setDate(next.getDate()+1);
-    return s.weekRevenue.filter(o=>o.created_at && new Date(o.created_at)>=d && new Date(o.created_at)<next)
-      .reduce((a,o)=>a+Number(o.total||0),0);
-  });
-  return {labels,values};
-}
-function monthlyBreakdown(){
-  const map=new Map();
-  s.monthlyData.forEach(o=>{
-    const d=new Date(o.created_at);
-    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-    const cur=map.get(key)||{key,date:new Date(d.getFullYear(),d.getMonth(),1),revenue:0,count:0};
-    cur.revenue+=Number(o.total||0); cur.count+=1;
-    map.set(key,cur);
-  });
-  const list=[...map.values()].sort((a,b)=>a.date-b.date);
-  return list.map((m,i)=>({...m, prevRevenue:i>0?list[i-1].revenue:null}));
-}
-function monthRow(m,opts={}){
-  const {rank,isBest,isCurrent}=opts;
-  const delta=m.prevRevenue==null?null:(m.prevRevenue===0?(m.revenue>0?100:null):((m.revenue-m.prevRevenue)/m.prevRevenue)*100);
-  const label=m.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"long",year:"numeric"});
-  const avg=m.count?m.revenue/m.count:0;
-  return `<div class="month-row ${isCurrent?"current":""}">
-    <div class="m-left">
-      ${rank!=null?`<span class="m-rank">#${rank}</span>`:""}
-      <div>
-        <div class="m-label">${label}
-          ${isBest?`<span class="m-best-badge">🏆 ${t("الأفضل","Best")}</span>`:""}
-          ${isCurrent?`<span class="m-current-badge">${t("الحالي","Current")}</span>`:""}
-        </div>
-        <div class="m-sub">${m.count} ${t("طلب مدفوع","paid orders")} • ${t("متوسط الفاتورة","avg. ticket")} ${money(avg)}</div>
-      </div>
-    </div>
-    <div class="m-right">
-      <div class="m-rev">${money(m.revenue)}</div>
-      ${delta==null?"":`<div class="delta-mini ${delta>=0?"up":"down"}">${delta>=0?"▲":"▼"} ${Math.abs(delta).toFixed(1)}%</div>`}
-    </div>
-  </div>`;
-}
-function statusCounts(){
-  const keys=["new","preparing","ready","served","paid"];
-  const colors=["#2f6f7a","#c9862c","#c23b2b","#a8b2ad","#3f9660"];
-  const labels=keys.map(k=>t(STATUS_META[k][0],STATUS_META[k][1]));
-  const values=keys.map(k=>rangeOrders().filter(o=>o.status===k).length);
-  return {labels,values,colors};
-}
-function topItems(){
-  const map=new Map();
-  rangeOrders().forEach(o=>(o.order_items||[]).forEach(i=>{
-    const name=i.name_ar||i.name||i.name_en||t("صنف","Item");
-    map.set(name,(map.get(name)||0)+Number(i.quantity||0));
-  }));
-  const sorted=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
-  return {labels:sorted.map(x=>x[0]),values:sorted.map(x=>x[1])};
-}
-function peakHours(){
-  const counts=Array(24).fill(0);
-  rangeOrders().forEach(o=>{ if(o.created_at) counts[new Date(o.created_at).getHours()]++; });
-  const labels=counts.map((_,h)=>`${String(h).padStart(2,"0")}:00`);
-  return {labels,values:counts};
-}
-function topTablesByRevenue(){
-  const map=new Map();
-  rangeOrders().filter(o=>o.status==="paid").forEach(o=>{
-    const n=o.table_number;
-    map.set(n,(map.get(n)||0)+Number(o.total||0));
-  });
-  const sorted=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
-  return {labels:sorted.map(([n])=>`${t("ترابيزة","Table")} ${n}`),values:sorted.map(([,v])=>v)};
-}
-function revenueByWeekday(){
-  const sums=Array(7).fill(0);
-  const labels=[];
-  for(let i=0;i<7;i++){
-    const d=new Date(2023,0,1+i); // Jan 1 2023 was a Sunday, so index 0..6 lines up with Date#getDay()
-    labels.push(d.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{weekday:"short"}));
-  }
-  rangeOrders().filter(o=>o.status==="paid" && o.created_at).forEach(o=>{
-    sums[new Date(o.created_at).getDay()]+=Number(o.total||0);
-  });
-  return {labels,values:sums};
-}
-function avgTicketTrend(){
-  const map=new Map();
-  rangeOrders().filter(o=>o.status==="paid" && o.created_at).forEach(o=>{
-    const d=new Date(o.created_at);
-    const key=localDayKey(d);
-    const cur=map.get(key)||{date:new Date(d.getFullYear(),d.getMonth(),d.getDate()),sum:0,count:0};
-    cur.sum+=Number(o.total||0); cur.count+=1;
-    map.set(key,cur);
-  });
-  let list=[...map.values()].sort((a,b)=>a.date-b.date);
-  if(list.length>14) list=list.slice(-14); // keep the trend readable
-  return {
-    labels:list.map(x=>x.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"short",day:"numeric"})),
-    values:list.map(x=>x.count?x.sum/x.count:0)
-  };
-}
-function doneOrdersRaw(){
-  // any order that reached ready/served/paid, regardless of whether its timestamps are usable
-  return rangeOrders().filter(o=>["ready","served","paid"].includes(o.status));
-}
-function doneOrders(){
-  // orders that reached at least "ready" and have a real created_at→updated_at span, used for prep-time based metrics
-  return doneOrdersRaw().filter(o=>o.updated_at && o.created_at && o.updated_at!==o.created_at);
-}
-function prepTimeStatus(){
-  // "ok" — usable timestamps found; "no-orders" — nothing has reached ready/served/paid yet;
-  // "no-trigger" — orders reached done status but updated_at never differs from created_at
-  // (almost always means the orders table has no trigger refreshing updated_at on status change)
-  if(doneOrders().length>0) return "ok";
-  if(doneOrdersRaw().length>0) return "no-trigger";
-  return "no-orders";
-}
-function trendByDay(items,valueFn,{limitDays=14}={}){
-  const map=new Map();
-  items.forEach(o=>{
-    const d=new Date(o.created_at);
-    const key=localDayKey(d);
-    const cur=map.get(key)||{date:new Date(d.getFullYear(),d.getMonth(),d.getDate()),rows:[]};
-    cur.rows.push(o);
-    map.set(key,cur);
-  });
-  let list=[...map.values()].sort((a,b)=>a.date-b.date);
-  if(list.length>limitDays) list=list.slice(-limitDays);
-  return {
-    labels:list.map(x=>x.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"short",day:"numeric"})),
-    values:list.map(x=>valueFn(x.rows))
-  };
-}
-function prepTimeTrend(){
-  return trendByDay(doneOrders(), rows=>{
-    if(!rows.length)return 0;
-    const total=rows.reduce((a,o)=>a+(new Date(o.updated_at)-new Date(o.created_at))/60000,0);
-    return total/rows.length;
-  });
-}
-function lateRateTrend(){
-  return trendByDay(doneOrders(), rows=>{
-    if(!rows.length)return 0;
-    const late=rows.filter(o=>(new Date(o.updated_at)-new Date(o.created_at))/60000>=CONFIG.LATE_MINUTES).length;
-    return Math.round((late/rows.length)*100);
-  });
-}
-function avgItemsPerOrderTrend(){
-  return trendByDay(rangeOrders().filter(o=>o.created_at), rows=>{
-    if(!rows.length)return 0;
-    const totalQty=rows.reduce((a,o)=>a+(o.order_items||[]).reduce((b,i)=>b+Number(i.quantity||0),0),0);
-    return totalQty/rows.length;
-  });
-}
-function avgPrepMinutes(){
-  const done=rangeOrders().filter(o=>["ready","served","paid"].includes(o.status) && o.updated_at && o.created_at && o.updated_at!==o.created_at);
-  if(!done.length)return null;
-  const total=done.reduce((a,o)=>a+(new Date(o.updated_at)-new Date(o.created_at))/60000,0);
-  return total/done.length;
-}
-function tableTurnover(){
-  const paid=rangeOrders().filter(o=>o.status==="paid").length;
-  const days=daySpanFor(s.range);
-  return paid/CONFIG.TABLES/days;
-}
-
-/* ---------------- filtered orders list (client-side filter over the already range-scoped rows) ---------------- */
-function ordersForList(){
-  let list=s.rangeOrders.slice();
-  if(s.statusFilter!=="all") list=list.filter(o=>o.status===s.statusFilter);
-  if(s.search.trim()){
-    const q=s.search.trim();
-    list=list.filter(o=>String(o.table_number??"").includes(q) || String(o.id).includes(q));
-  }
-  return list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-}
-
-async function exportCSV(){
-  const btn=document.getElementById("exportCsv");
-  if(btn){ btn.disabled=true; btn.textContent=t("جارِ التصدير…","Exporting…"); }
-  let list=ordersForList();
-  try{
-    if(s.rangeTruncated && s.sb){
-      // the on-screen data is capped — pull the full matching range fresh, just for the export
-      const [start,end]=rangeBounds(s.range);
-      const {rows}=await fetchAllPaged((from,to)=>{
-        let q=s.sb.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).range(from,to);
-        if(start) q=q.gte("created_at",start.toISOString()).lt("created_at",end.toISOString());
-        return q;
-      },{pageSize:CONFIG.RANGE_PAGE_SIZE,maxRows:CONFIG.EXPORT_MAX_ROWS});
-      list=rows;
-      if(s.statusFilter!=="all") list=list.filter(o=>o.status===s.statusFilter);
-      if(s.search.trim()){
-        const q=s.search.trim();
-        list=list.filter(o=>String(o.table_number??"").includes(q) || String(o.id).includes(q));
-      }
-      list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-    }
-  }catch(e){ /* fall back silently to whatever was already loaded on screen */ }
-  const rows=[["#","Table","Status","Items","Total","CreatedAt"]];
-  list.forEach(o=>rows.push([o.id,o.table_number,o.status,(o.order_items||[]).map(i=>`${i.name_ar||i.name||i.name_en} x${i.quantity}`).join("; "),o.total,o.created_at]));
-  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a"); a.href=url; a.download=`restoflow-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click();
-  URL.revokeObjectURL(url);
-  if(btn){ btn.disabled=false; btn.textContent=`⬇ ${t("تصدير CSV","Export CSV")}`; }
-}
-
-/* ---------------- render ---------------- */
-function header(){
-  return `<header class="top">
-    <div class="brand"><div class="logo">R</div><div><b>${CONFIG.RESTAURANT_NAME}</b><small>${t("لوحة تحكم المدير","Manager dashboard")}</small></div></div>
-    <div class="actions">
-      <label class="snd btn"><input type="checkbox" id="soundToggle" ${s.sound?"checked":""}> 🔔</label>
-      <button class="btn icon" id="themeToggle" title="${t("الوضع الليلي","Dark mode")}">${s.theme==="dark"?"☀️":"🌙"}</button>
-      <button class="btn dark" id="lang">${s.lang==="ar"?"EN":"عربي"}</button>
-    </div>
-  </header>`;
-}
-
-function navBar(){
-  const views=[
-    ["dashboard","🏠",t("لوحة التحكم","Dashboard")],
-    ["months","📅",t("الشهور","Months")],
-    ["tables","🍽",t("الترابيزات","Tables")],
-    ["qr","🔗",t("QR Codes","QR Codes")]
-  ];
-  return `<div class="container" style="padding-bottom:0">
-    <div class="segmented" style="margin-top:16px">
-      ${views.map(([key,icon,label])=>`<button data-view="${key}" class="${s.view===key?"active":""}">${icon} ${label}</button>`).join("")}
-    </div>
-  </div>`;
-}
-
-function monthlyOrdersSeries(){
-  const mb=monthlyBreakdown();
-  return {
-    labels:mb.map(m=>m.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"short",year:"2-digit"})),
-    values:mb.map(m=>m.count)
-  };
-}
-function monthlyGrowthSeries(){
-  const mb=monthlyBreakdown();
-  return {
-    labels:mb.map(m=>m.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"short",year:"2-digit"})),
-    values:mb.map(m=>{
-      if(m.prevRevenue==null)return null;
-      if(m.prevRevenue===0)return m.revenue>0?100:0;
-      return ((m.revenue-m.prevRevenue)/m.prevRevenue)*100;
-    })
-  };
-}
-function monthsView(){
-  const mb=monthlyBreakdown();
-  const totalRevenue=mb.reduce((a,m)=>a+m.revenue,0);
-  const avgMonthly=mb.length?totalRevenue/mb.length:0;
-  const best=mb.length?mb.reduce((a,b)=>b.revenue>a.revenue?b:a):null;
-  const latest=mb[mb.length-1]||null;
-  const latestDelta=latest&&latest.prevRevenue!=null
-    ?(latest.prevRevenue===0?(latest.revenue>0?100:null):((latest.revenue-latest.prevRevenue)/latest.prevRevenue)*100)
-    :null;
-  const bestLabel=best?best.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"long",year:"numeric"}):"—";
-  const byDateDesc=mb.slice().reverse(); // most recent month first, for the ledger
-
-  return header()+navBar()+`<main class="container">
-    <div class="section-title"><h2>${t("مقارنة الشهور","Monthly comparison")}</h2><span class="muted">${t(`آخر ${CONFIG.MONTHLY_LOOKBACK_MONTHS} شهر`,`Last ${CONFIG.MONTHLY_LOOKBACK_MONTHS} months`)}</span></div>
-    ${s.error?`<div class="banner err"><span>⚠</span><span>${t("حصل خطأ في تحميل البيانات:","Error loading data:")} ${s.error}</span><button class="x" id="dismissErr">✕</button></div>`:""}
-    ${!mb.length?`<div class="panel"><div class="empty-note">${t("لسه مفيش بيانات شهرية كافية للمقارنة.","Not enough monthly data yet for a comparison.")}</div></div>`:`
-
-    <div class="kpis">
-      <div class="kpi c-steel"><div class="lbl"><span class="dot"></span>${t("إجمالي الإيرادات","Total revenue")}</div><b>${money(totalRevenue)}</b></div>
-      <div class="kpi c-amber"><div class="lbl"><span class="dot"></span>${t("متوسط شهري","Monthly average")}</div><b>${money(avgMonthly)}</b></div>
-      <div class="kpi c-ember"><div class="lbl"><span class="dot"></span>${t("أفضل شهر","Best month")}</div><b style="font-size:15.5px">🏆 ${bestLabel}</b></div>
-      <div class="kpi c-muted"><div class="lbl"><span class="dot"></span>${t("مقارنة بالشهر السابق","vs. last month")}</div><b>${latestDelta==null?"—":`${latestDelta>=0?"▲":"▼"} ${Math.abs(latestDelta).toFixed(1)}%`}</b></div>
-    </div>
-
-    <div class="chart-panel" style="margin-top:14px">
-      <h3>${t("الإيرادات الشهرية","Monthly revenue")}</h3>
-      <div class="cap">${t("إجمالي الطلبات المدفوعة لكل شهر","Total paid orders per month")}</div>
-      <div class="chart-box tall"><canvas id="chartMonthly"></canvas></div>
-    </div>
-
-    <div class="charts-row2">
-      <div class="chart-panel">
-        <h3>${t("عدد الطلبات لكل شهر","Orders per month")}</h3>
-        <div class="cap">${t("حجم الطلبات المدفوعة، بعيدًا عن قيمتها —","Paid order volume, separate from its value —")} ${t(`آخر ${CONFIG.MONTHLY_LOOKBACK_MONTHS} شهر`,`Last ${CONFIG.MONTHLY_LOOKBACK_MONTHS} months`)}</div>
-        <div class="chart-box"><canvas id="chartMonthlyOrders"></canvas></div>
-      </div>
-      <div class="chart-panel">
-        <h3>${t("نسبة النمو الشهري","Month-over-month growth")}</h3>
-        <div class="cap">${t("% التغيّر في الإيرادات عن الشهر اللي قبله —","% revenue change vs. the previous month —")} ${t(`آخر ${CONFIG.MONTHLY_LOOKBACK_MONTHS} شهر`,`Last ${CONFIG.MONTHLY_LOOKBACK_MONTHS} months`)}</div>
-        <div class="chart-box"><canvas id="chartMonthlyGrowth"></canvas></div>
-      </div>
-    </div>
-
-    <div class="section-title"><h2>${t("سجل الشهور","Monthly ledger")}</h2><span class="muted">${t("من الأحدث للأقدم","Most recent first")}</span></div>
-    <section class="panel">
-      ${s.monthlyTruncated?`<div class="list-note">${t("البيانات مبنية على أحدث الطلبات المطابقة فقط، وممكن ما تشملش كل الطلبات لو الحجم كبير جدًا.","Based on the most recent matching orders only; may not include everything if volume is very high.")}</div>`:""}
-      ${byDateDesc.map((m,i)=>monthRow(m,{
-        rank:i+1,
-        isBest: best && m.key===best.key,
-        isCurrent: latest && m.key===latest.key
-      })).join("")}
-    </section>
-    `}
-  </main>
-  <footer>RestoFlow Manager</footer>`;
-}
-
-function tablesView(){
-  const activeTables=new Set(s.liveOrders.map(o=>Number(o.table_number))).size;
-  return header()+navBar()+`<main class="container">
-    <div class="section-title"><h2>${t("الترابيزات","Tables")}</h2><span class="muted">${t(`${CONFIG.TABLES-activeTables} متاحة الآن`,`${CONFIG.TABLES-activeTables} available now`)}</span></div>
-    ${s.error?`<div class="banner err"><span>⚠</span><span>${t("حصل خطأ في تحميل البيانات:","Error loading data:")} ${s.error}</span><button class="x" id="dismissErr">✕</button></div>`:""}
-    <section class="panel" style="padding-top:14px">
-      <div class="table-grid">${Array.from({length:CONFIG.TABLES},(_,i)=>{
-        const n=i+1;
-        const isActive=s.liveOrders.some(o=>Number(o.table_number)===n);
-        const count=s.rangeOrders.filter(o=>Number(o.table_number)===n).length;
-        return `<div class="table-card ${isActive?"active":""}">
-          <strong>${t("ترابيزة","Table")} ${n}</strong>
-          <small>${isActive?t("نشطة","Active"):t("متاحة","Available")}</small>
-          <button class="btn table-orders-btn" data-tableorders="${n}">${t("طلباتها","Orders")}${count?` (${count})`:""}</button>
-        </div>`;
-      }).join("")}</div>
-    </section>
-  </main>
-  <div class="modal-veil" id="tableModalVeil"></div>
-  <div class="modal" id="tableModal" role="dialog" aria-modal="true"></div>
-  <footer>RestoFlow Manager</footer>`;
-}
-
-function qrView(){
-  return header()+navBar()+`<main class="container">
-    <div class="section-title"><h2>QR Codes</h2></div>
-    <section class="panel" style="padding-top:14px">
-      <p class="muted" style="margin-top:0">${t("كل ترابيزة لها لينك مستقل لصفحة المنيو. عند مسح الـQR يفتح المنيو مباشرة على رقم الترابيزة.","Each table has its own link to the menu page. Scanning its QR opens the menu directly for that table.")}</p>
-      <div id="qrArea"></div>
-    </section>
-  </main>
-  <footer>RestoFlow Manager</footer>`;
-}
-
-function rangeLabel(r){ return {today:t("اليوم","Today"),week:t("آخر ٧ أيام","Last 7 days"),month:t("هذا الشهر","This month"),all:t("كل الفترات","All time")}[r]; }
-
-function manager(){
-  const ro=rangeOrders();
-  const paidOrders=ro.filter(o=>o.status==="paid");
-  const rev=paidOrders.reduce((a,o)=>a+Number(o.total||0),0);
-  const avgTicket=paidOrders.length?rev/paidOrders.length:0;
-  const active=s.liveOrders.length;
-  const activeTables=new Set(s.liveOrders.map(o=>Number(o.table_number))).size;
-  const delta=revenueDelta();
-  const prep=avgPrepMinutes();
-  const turnover=tableTurnover();
-  const scopeLoading=s.loading.range;
-  const list=ordersForList();
-  const prepStatus=prepTimeStatus();
-
-  return header()+navBar()+`<main class="container">
-    <div class="rangebar">
-      <div class="segmented">
-        ${["today","week","month","all"].map(r=>`<button data-range="${r}" class="${s.range===r?"active":""}">${rangeLabel(r)}</button>`).join("")}
-      </div>
-      <div class="sync-note">
-        ${scopeLoading?`<span class="spin"></span> ${t("جارِ التحديث…","Updating…")}`
-          : `${t("آخر تحديث","Last sync")}: ${s.lastSync?s.lastSync.toLocaleTimeString(s.lang==="ar"?"ar-EG":"en-US"):"—"}`}
-        <button id="manualRefresh" ${scopeLoading?"disabled":""}>↻ ${t("تحديث","Refresh")}</button>
-      </div>
-    </div>
-
-    ${s.error?`<div class="banner err"><span>⚠</span><span>${t("حصل خطأ في تحميل البيانات:","Error loading data:")} ${s.error}</span><button class="x" id="dismissErr">✕</button></div>`:""}
-    ${s.rangeTruncated?`<div class="banner warn"><span>ℹ️</span><span>${t(
-        `عدد الطلبات في "${rangeLabel(s.range)}" أكبر من ${CONFIG.RANGE_MAX_ROWS.toLocaleString("ar-EG")} صف، فالإحصائيات هنا مبنية على أحدث ${CONFIG.RANGE_MAX_ROWS.toLocaleString("ar-EG")} طلب في الفترة فقط، مش كل السجل الفعلي. لدقة كاملة على فترات ضخمة، الحل الأمثل طويل المدى هو دالة تجميع (RPC/View) في قاعدة البيانات تحسب المجاميع في السيرفر بدل تحميل الصفوف. تصدير CSV بيجيب البيانات كاملة بشكل منفصل رغم القيد ده.`,
-        `Orders in "${rangeLabel(s.range)}" exceed ${CONFIG.RANGE_MAX_ROWS.toLocaleString()} rows, so the figures here are based on the latest ${CONFIG.RANGE_MAX_ROWS.toLocaleString()} only, not the true full history. For exact totals at this scale, a server-side aggregation (RPC/view) is the better long-term fix. CSV export still pulls the complete range separately despite this cap.`
-      )}</span></div>`:""}
-
-    <section class="hero" style="${scopeLoading?"opacity:.75":""}">
-      <div class="hero-top">
-        <div>
-          <div class="hero-label">${t("إجمالي الإيرادات","Total revenue")} — ${rangeLabel(s.range)}</div>
-          <div class="hero-num-row">
-            <div class="hero-num">${money(rev)}</div>
-            ${delta==null?"":`<span class="delta ${delta>=0?"up":"down"}">${delta>=0?"▲":"▼"} ${Math.abs(delta).toFixed(1)}%</span>`}
-          </div>
-          <div class="hero-sub">${t("من","from")} ${paidOrders.length} ${t("طلب مدفوع","paid orders")}${delta==null?"":` • ${t("مقارنة بالفترة السابقة","vs. previous period")}`}</div>
-        </div>
-      </div>
-      <div class="hero-pills">
-        <div class="hero-pill"><span>${t("متوسط الفاتورة","Avg. ticket")}</span><b>${money(avgTicket)}</b></div>
-        <div class="hero-pill"><span>${t("متوسط وقت التحضير","Avg. prep time")}</span><b>${prep==null?"—":`${prep.toFixed(0)} ${t("د","min")}`}</b></div>
-        <div class="hero-pill"><span>${t("دوران الترابيزات","Table turnover")}</span><b>${turnover.toFixed(1)}/${t("يوم","day")}</b></div>
-        <div class="hero-pill"><span>${t("طلبات نشطة الآن","Active right now")}</span><b>${active}</b></div>
-      </div>
-    </section>
-
-    <div class="kpis">
-      <div class="kpi c-steel"><div class="lbl"><span class="dot"></span>${t("طلبات جديدة (الآن)","New orders (now)")}</div><b>${s.liveOrders.filter(o=>o.status==="new").length}</b></div>
-      <div class="kpi c-amber"><div class="lbl"><span class="dot"></span>${t("قيد التحضير (الآن)","Preparing (now)")}</div><b>${s.liveOrders.filter(o=>o.status==="preparing").length}</b></div>
-      <div class="kpi c-ember"><div class="lbl"><span class="dot"></span>${t("جاهز للتقديم (الآن)","Ready (now)")}</div><b>${s.liveOrders.filter(o=>o.status==="ready").length}</b></div>
-      <div class="kpi c-muted"><div class="lbl"><span class="dot"></span>${t("ترابيزات متاحة (الآن)","Available tables (now)")}</div><b>${CONFIG.TABLES-activeTables}</b></div>
-    </div>
-
-    <div class="range-scope ${scopeLoading?"loading":""}">
-      <div class="charts">
-        <div class="chart-panel">
-          <h3>${t("الإيرادات خلال ٧ أيام","Revenue, last 7 days")}</h3>
-          <div class="cap">${t("مجموع الطلبات المدفوعة يوميًا (بيتحدث دايمًا آخر أسبوع بغض النظر عن الفلتر فوق)","Daily total of paid orders (always trailing 7 days, independent of the filter above)")}</div>
-          <div class="chart-box tall"><canvas id="chartRevenue"></canvas></div>
-        </div>
-        <div class="chart-panel">
-          <h3>${t("الطلبات حسب الحالة","Orders by status")}</h3>
-          <div class="cap">${rangeLabel(s.range)}</div>
-          <div class="chart-box tall"><canvas id="chartStatus"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-row2">
-        <div class="chart-panel">
-          <h3>${t("الأصناف الأكثر طلبًا","Top-selling items")}</h3>
-          <div class="cap">${t("بعدد القطع —","By quantity —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartTopItems"></canvas></div>
-        </div>
-        <div class="chart-panel">
-          <h3>${t("إشغال الترابيزات","Table occupancy")}</h3>
-          <div class="cap">${t("نسبة المشغول إلى المتاح الآن","Occupied vs. available, right now")}</div>
-          <div class="chart-box"><canvas id="chartTables"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-row3">
-        <div class="chart-panel">
-          <h3>${t("خريطة ساعات الذروة","Peak hours")}</h3>
-          <div class="cap">${t("عدد الطلبات حسب ساعة اليوم —","Order count by hour of day —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartPeak"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-row2">
-        <div class="chart-panel">
-          <h3>${t("أفضل الترابيزات إيرادًا","Top tables by revenue")}</h3>
-          <div class="cap">${t("أعلى 8 ترابيزات دخلًا —","Top 8 tables by revenue —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartTopTables"></canvas></div>
-        </div>
-        <div class="chart-panel">
-          <h3>${t("الإيرادات حسب أيام الأسبوع","Revenue by day of week")}</h3>
-          <div class="cap">${t("مجموع الإيرادات لكل يوم —","Total revenue per weekday —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartWeekday"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-row3">
-        <div class="chart-panel">
-          <h3>${t("متوسط الفاتورة عبر الوقت","Average ticket over time")}</h3>
-          <div class="cap">${t("متوسط قيمة الطلب المدفوع يوميًا (آخر 14 يوم في الفترة المختارة) —","Daily average paid-order value (last 14 days within the selected range) —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartAvgTicket"></canvas></div>
-        </div>
-      </div>
-      <div class="charts-row2">
-        <div class="chart-panel">
-          <h3>${t("اتجاه متوسط وقت التحضير","Prep time trend")}</h3>
-          <div class="cap">${t("متوسط الدقائق من الطلب لجاهزيته يوميًا —","Average minutes from order to ready, per day —")} ${rangeLabel(s.range)}</div>
-          ${prepStatus==="ok"?`<div class="chart-box"><canvas id="chartPrepTrend"></canvas></div>`
-            :prepStatus==="no-trigger"?`<div class="list-note">${t("فيه طلبات وصلت لحالة جاهز/تم التقديم/مدفوع بس عمود updated_at في جدول orders مش بيتحدّث وقت تغيير الحالة، فمفيش وقت تحضير نقدر نحسبه. الحل: ضيف trigger على الجدول يحدّث updated_at تلقائيًا عند كل تعديل.","Some orders reached ready/served/paid, but the orders table's updated_at column never changes on status updates, so there's no prep time to calculate. Fix: add a trigger on the table that auto-refreshes updated_at on every update.")}</div>`
-            :`<div class="empty-note">${t("لسه مفيش طلبات وصلت لحالة جاهزة يتم قياس وقت تحضيرها.","No orders have reached ready yet to measure prep time.")}</div>`}
-        </div>
-        <div class="chart-panel">
-          <h3>${t("نسبة الطلبات المتأخرة","Late orders rate")}</h3>
-          <div class="cap">${t(`% الطلبات اللي عدّت ${CONFIG.LATE_MINUTES} دقيقة قبل الجاهزية —`,`% of orders exceeding ${CONFIG.LATE_MINUTES} min before ready —`)} ${rangeLabel(s.range)}</div>
-          ${prepStatus==="ok"?`<div class="chart-box"><canvas id="chartLateRate"></canvas></div>`
-            :prepStatus==="no-trigger"?`<div class="list-note">${t("نفس السبب: محتاجين عمود updated_at يتحدّث تلقائيًا عشان نقدر نحسب نسبة الطلبات المتأخرة.","Same cause: we need updated_at to auto-refresh to calculate the late-orders rate.")}</div>`
-            :`<div class="empty-note">${t("لسه مفيش بيانات كافية.","Not enough data yet.")}</div>`}
-        </div>
-      </div>
-      <div class="charts-row3">
-        <div class="chart-panel">
-          <h3>${t("متوسط عدد الأصناف لكل طلب","Average items per order")}</h3>
-          <div class="cap">${t("مؤشر على حجم الطلب / نجاح البيع الإضافي —","Order size / upsell indicator —")} ${rangeLabel(s.range)}</div>
-          <div class="chart-box"><canvas id="chartItemsPerOrder"></canvas></div>
-        </div>
-      </div>
-
-      <div class="section-title"><h2>${t("الطلبات","Orders")}</h2><span class="muted">${rangeLabel(s.range)}</span></div>
-      <section class="panel">
-        <div class="orders-toolbar">
-          <div class="search-box">🔎<input id="orderSearch" placeholder="${t("دوّر برقم الترابيزة أو رقم الطلب…","Search by table or order #…")}" value="${s.search.replace(/"/g,"&quot;")}"></div>
-          <div class="chips">
-            ${["all","new","preparing","ready","served","paid"].map(k=>`<button class="chip ${s.statusFilter===k?"active":""}" data-statuschip="${k}">${k==="all"?t("الكل","All"):t(STATUS_META[k][0],STATUS_META[k][1])}</button>`).join("")}
-          </div>
-          <button class="btn" id="exportCsv">⬇ ${t("تصدير CSV","Export CSV")}</button>
-        </div>
-        ${list.length>60?`<div class="list-note">${t(`عرض 60 من ${list.length} طلب — استخدم البحث أو الفلاتر لتضييق النتائج.`,`Showing 60 of ${list.length} orders — use search or filters to narrow the results.`)}</div>`:""}
-        <div class="orders">${list.length?list.slice(0,60).map(orderCard).join(""):`<div class="empty-note">${t("لا توجد طلبات مطابقة.","No matching orders.")}</div>`}</div>
-      </section>
-    </div>
-  </main>
-  <footer>RestoFlow Manager</footer>`;
-}
-
-function orderCard(o){
-  const l=STATUS_META[o.status]||STATUS_META.new;
-  let actions="";
-  if(o.status==="new")actions=`<button class="btn" data-status="${o.id}:preparing">${t("بدء التحضير","Start preparing")}</button>`;
-  if(o.status==="preparing")actions=`<button class="btn" data-status="${o.id}:ready">${t("جاهز","Ready")}</button>`;
-  if(o.status==="ready")actions=`<button class="btn" data-status="${o.id}:served">${t("تم التقديم","Served")}</button>`;
-  if(o.status==="served")actions=`<button class="btn" data-status="${o.id}:paid">${t("تم الدفع","Paid")}</button>`;
-  return `<div class="order ${isLate(o)?"late":""}" data-order-created="${o.created_at||""}" data-order-status="${o.status}">
-    <div>
-      <span class="order-id">#${o.id}</span><span class="order-table">${t("ترابيزة","Table")} ${o.table_number||"—"}</span><span class="late-tag">⏱ ${t("متأخر","Late")}</span>
-      <div class="order-items">${(o.order_items||[]).map(i=>`${i.name_ar||i.name||i.name_en||"Item"} × ${i.quantity}`).join(" • ")||t("لا توجد تفاصيل","No item details")}</div>
-      ${actions?`<div class="order-actions">${actions}</div>`:""}
-    </div>
-    <div class="order-right">
-      <span class="status ${l[2]}"><i></i>${t(l[0],l[1])}</span>
-      <div class="order-total">${money(o.total)}</div>
-    </div>
-  </div>`;
-}
-
-async function updateStatus(id,status){
-  if(s.sb){
-    const r=await s.sb.from("orders").update({status}).eq("id",id);
-    if(r.error){alert(r.error.message);return}
-    await refreshAll();
-  }else{
-    const o=s.liveOrders.find(x=>String(x.id)===String(id))||s.rangeOrders.find(x=>String(x.id)===String(id));
-    if(o)o.status=status;
-    render();
-  }
-}
-
-function bind(){
-  document.getElementById("lang")?.addEventListener("click",()=>{s.lang=s.lang==="ar"?"en":"ar";render()});
-  document.querySelectorAll("[data-view]").forEach(b=>{
-    b.onclick=()=>{ s.view=b.dataset.view; render(); };
-  });
-  document.getElementById("themeToggle")?.addEventListener("click",()=>{
-    s.theme=s.theme==="dark"?"light":"dark"; localStorage.setItem("rf_theme",s.theme); render();
-  });
-  document.getElementById("soundToggle")?.addEventListener("change",e=>{s.sound=e.target.checked; if(s.sound)beep();});
-  document.querySelectorAll("[data-status]").forEach(b=>{const [id,status]=b.dataset.status.split(":");b.onclick=()=>updateStatus(id,status)});
-  document.querySelectorAll("[data-tableorders]").forEach(b=>{ b.onclick=()=>{ const n=Number(b.dataset.tableorders); s.openTable=n; fetchTableHistory(n); }; });
-  document.getElementById("tableModalVeil")?.addEventListener("click",closeTableModal);
-  document.querySelectorAll("[data-range]").forEach(b=>{ b.onclick=()=>{ if(b.dataset.range!==s.range) setRange(b.dataset.range); }; });
-  document.querySelectorAll("[data-statuschip]").forEach(b=>{ b.onclick=()=>{s.statusFilter=b.dataset.statuschip;render()}; });
-  document.getElementById("exportCsv")?.addEventListener("click",exportCSV);
-  document.getElementById("manualRefresh")?.addEventListener("click",()=>{ if(s.sb) refreshAll(); });
-  document.getElementById("dismissErr")?.addEventListener("click",()=>{ s.error=null; render(); });
-  const searchEl=document.getElementById("orderSearch");
-  searchEl?.addEventListener("input",e=>{ s.search=e.target.value; renderOrdersOnly(); });
-}
-
-function renderOrdersOnly(){
-  const wrap=document.querySelector(".orders");
-  if(!wrap)return;
-  const list=ordersForList();
-  wrap.innerHTML=list.length?list.slice(0,60).map(orderCard).join(""):`<div class="empty-note">${t("لا توجد طلبات مطابقة.","No matching orders.")}</div>`;
-  wrap.querySelectorAll("[data-status]").forEach(b=>{const [id,status]=b.dataset.status.split(":");b.onclick=()=>updateStatus(id,status)});
-  const note=document.querySelector(".list-note");
-  if(note) note.textContent=list.length>60?t(`عرض 60 من ${list.length} طلب — استخدم البحث أو الفلاتر لتضييق النتائج.`,`Showing 60 of ${list.length} orders — use search or filters to narrow the results.`):"";
-  tickLate();
-}
-
-function closeTableModal(){
-  s.openTable=null;
-  s.tableHistory={table:null,orders:[],loading:false,truncated:false};
-  renderModal();
-}
-
-function renderModal(){
-  const veil=document.getElementById("tableModalVeil");
-  const modal=document.getElementById("tableModal");
-  if(!veil||!modal)return;
-  if(s.openTable==null){ veil.classList.remove("open"); modal.classList.remove("open"); return; }
-  const n=s.openTable;
-  const isCurrent=s.tableHistory.table===n;
-  const loading=isCurrent && s.tableHistory.loading;
-  const tableOrders=isCurrent?s.tableHistory.orders:[];
-  const rev=tableOrders.filter(o=>o.status==="paid").reduce((a,o)=>a+Number(o.total||0),0);
-  modal.innerHTML=`
-    <div class="modal-head">
-      <div><h3>${t("طلبات","Orders for")} ${t("ترابيزة","Table")} ${n}</h3><div class="muted">${loading?t("جارِ التحميل…","Loading…"):`${tableOrders.length} ${t("طلب","orders")} • ${money(rev)} ${t("مدفوع","paid")}`}</div></div>
-      <button class="modal-close" id="tableModalClose">✕</button>
-    </div>
-    <div class="modal-body">
-      ${loading?`<div class="modal-empty"><span class="spin"></span>${t("جارِ تحميل سجل الترابيزة…","Loading table history…")}</div>`
-        : tableOrders.length
-          ? (isCurrent&&s.tableHistory.truncated?`<div class="list-note">${t("معروض آخر 200 طلب فقط لهذه الترابيزة.","Showing the latest 200 orders for this table only.")}</div>`:"") + tableOrders.map(orderCard).join("")
-          : `<div class="modal-empty">${t("لا توجد طلبات لهذه الترابيزة بعد.","No orders for this table yet.")}</div>`}
-    </div>`;
-  document.getElementById("tableModalClose")?.addEventListener("click",closeTableModal);
-  modal.querySelectorAll("[data-status]").forEach(b=>{const [id,status]=b.dataset.status.split(":");b.onclick=()=>updateStatus(id,status)});
-  veil.classList.add("open"); modal.classList.add("open");
-  tickLate();
-}
-
-function renderQR(){
-  const area=document.getElementById("qrArea"); if(!area)return;
-  const base=new URL(CONFIG.MENU_URL, location.href).href;
-  area.innerHTML=`<div class="qr-grid">${Array.from({length:CONFIG.TABLES},(_,i)=>{
-    const n=i+1,url=`${base}?table=${n}`;
-    return `<div class="qr-card"><strong>${t("ترابيزة","Table")} ${n}</strong><div class="qr-box" id="qr-${n}"></div><div class="qr-link">${url}</div><div class="actions" style="justify-content:center;margin-top:9px">
-      <button class="btn" data-copyqr="${n}">${t("نسخ اللينك","Copy link")}</button>
-      <a class="btn" target="_blank" href="${url}">${t("فتح","Open")}</a></div></div>`;
-  }).join("")}</div>`;
-  for(let n=1;n<=CONFIG.TABLES;n++){
-    const url=`${base}?table=${n}`;
-    new QRCode(document.getElementById(`qr-${n}`),{text:url,width:145,height:145});
-  }
-  area.querySelectorAll("[data-copyqr]").forEach(b=>b.onclick=async()=>{
-    const n=b.dataset.copyqr;await navigator.clipboard.writeText(`${base}?table=${n}`);b.textContent=t("تم النسخ ✓","Copied ✓");
-  });
-}
-
-/* ---------------- charts ---------------- */
-function destroyCharts(){ Object.values(s.charts).forEach(c=>c?.destroy?.()); s.charts={}; }
-function baseFont(){ return getComputedStyle(document.body).fontFamily || "IBM Plex Sans Arabic, sans-serif"; }
-function chartTheme(){
-  return s.theme==="dark" ? {grid:"#2b3230",text:"#889390"} : {grid:"#e2e7e4",text:"#7e8a85"};
-}
-
-function renderCharts(){
-  destroyCharts();
-  if(typeof Chart==="undefined")return;
-  const th=chartTheme();
-  Chart.defaults.font.family=baseFont();
-  Chart.defaults.color=th.text;
-  Chart.defaults.font.size=12;
-
-  const rev=revenueByDay();
-  const elRev=document.getElementById("chartRevenue");
-  if(elRev)s.charts.revenue=new Chart(elRev,{
-    type:"line",
-    data:{labels:rev.labels,datasets:[{data:rev.values,borderColor:"#c9862c",backgroundColor:"#c9862c22",fill:true,tension:.35,pointRadius:3,pointBackgroundColor:"#c9862c",borderWidth:2.5}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{callback:v=>v>=1000?(v/1000)+"k":v}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const st=statusCounts();
-  const elStatus=document.getElementById("chartStatus");
-  if(elStatus)s.charts.status=new Chart(elStatus,{
-    type:"doughnut",
-    data:{labels:st.labels,datasets:[{data:st.values,backgroundColor:st.colors,borderColor:s.theme==="dark"?"#1b201f":"#fff",borderWidth:3}]},
-    options:{cutout:"64%",plugins:{legend:{position:"bottom",labels:{boxWidth:9,boxHeight:9,padding:14}}},maintainAspectRatio:false}
-  });
-
-  const ti=topItems();
-  const elTop=document.getElementById("chartTopItems");
-  if(elTop)s.charts.topItems=new Chart(elTop,{
-    type:"bar",
-    data:{labels:ti.labels,datasets:[{data:ti.values,backgroundColor:"#2f6f7a",borderRadius:5,maxBarThickness:22}]},
-    options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:th.grid}},y:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const activeTables=new Set(s.liveOrders.map(o=>Number(o.table_number))).size;
-  const freeTables=Math.max(0,CONFIG.TABLES-activeTables);
-  const elTables=document.getElementById("chartTables");
-  if(elTables)s.charts.tables=new Chart(elTables,{
-    type:"doughnut",
-    data:{labels:[t("مشغولة","Occupied"),t("متاحة","Available")],datasets:[{data:[activeTables,freeTables],backgroundColor:["#c9862c",th.grid],borderColor:s.theme==="dark"?"#1b201f":"#fff",borderWidth:3}]},
-    options:{cutout:"64%",plugins:{legend:{position:"bottom",labels:{boxWidth:9,boxHeight:9,padding:14}}},maintainAspectRatio:false}
-  });
-
-  const mb=monthlyBreakdown();
-  const elMonthly=document.getElementById("chartMonthly");
-  if(elMonthly)s.charts.monthly=new Chart(elMonthly,{
-    type:"bar",
-    data:{labels:mb.map(m=>m.date.toLocaleDateString(s.lang==="ar"?"ar-EG":"en-US",{month:"short",year:"2-digit"})),
-      datasets:[{data:mb.map(m=>m.revenue),backgroundColor:"#2f6f7a",borderRadius:6,maxBarThickness:34}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{callback:v=>v>=1000?(v/1000)+"k":v}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const mo=monthlyOrdersSeries();
-  const elMO=document.getElementById("chartMonthlyOrders");
-  if(elMO)s.charts.monthlyOrders=new Chart(elMO,{
-    type:"bar",
-    data:{labels:mo.labels,datasets:[{data:mo.values,backgroundColor:"#c9862c",borderRadius:6,maxBarThickness:34}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{precision:0}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const mg=monthlyGrowthSeries();
-  const elMG=document.getElementById("chartMonthlyGrowth");
-  if(elMG)s.charts.monthlyGrowth=new Chart(elMG,{
-    type:"line",
-    data:{labels:mg.labels,datasets:[{data:mg.values,borderColor:"#c23b2b",backgroundColor:"#c23b2b22",fill:true,tension:.3,pointRadius:3,pointBackgroundColor:"#c23b2b",borderWidth:2.5,spanGaps:true}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:th.grid},ticks:{callback:v=>v+"%"}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const pk=peakHours();
-  const elPeak=document.getElementById("chartPeak");
-  if(elPeak)s.charts.peak=new Chart(elPeak,{
-    type:"bar",
-    data:{labels:pk.labels,datasets:[{data:pk.values,backgroundColor:"#c23b2b",borderRadius:4,maxBarThickness:18}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{precision:0}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:12}}},maintainAspectRatio:false}
-  });
-
-  const tt=topTablesByRevenue();
-  const elTT=document.getElementById("chartTopTables");
-  if(elTT)s.charts.topTables=new Chart(elTT,{
-    type:"bar",
-    data:{labels:tt.labels,datasets:[{data:tt.values,backgroundColor:"#c9862c",borderRadius:5,maxBarThickness:22}]},
-    options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:th.grid}},y:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const wd=revenueByWeekday();
-  const elWD=document.getElementById("chartWeekday");
-  if(elWD)s.charts.weekday=new Chart(elWD,{
-    type:"bar",
-    data:{labels:wd.labels,datasets:[{data:wd.values,backgroundColor:"#2f6f7a",borderRadius:6,maxBarThickness:34}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{callback:v=>v>=1000?(v/1000)+"k":v}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const at=avgTicketTrend();
-  const elAT=document.getElementById("chartAvgTicket");
-  if(elAT)s.charts.avgTicket=new Chart(elAT,{
-    type:"line",
-    data:{labels:at.labels,datasets:[{data:at.values,borderColor:"#c23b2b",backgroundColor:"#c23b2b22",fill:true,tension:.35,pointRadius:3,pointBackgroundColor:"#c23b2b",borderWidth:2.5}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{callback:v=>v>=1000?(v/1000)+"k":v}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const pt=prepTimeTrend();
-  const elPT=document.getElementById("chartPrepTrend");
-  if(elPT)s.charts.prepTrend=new Chart(elPT,{
-    type:"line",
-    data:{labels:pt.labels,datasets:[{data:pt.values,borderColor:"#c9862c",backgroundColor:"#c9862c22",fill:true,tension:.35,pointRadius:3,pointBackgroundColor:"#c9862c",borderWidth:2.5}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid},ticks:{callback:v=>`${Math.round(v)} ${t("د","m")}`}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const lr=lateRateTrend();
-  const elLR=document.getElementById("chartLateRate");
-  if(elLR)s.charts.lateRate=new Chart(elLR,{
-    type:"bar",
-    data:{labels:lr.labels,datasets:[{data:lr.values,backgroundColor:"#c23b2b",borderRadius:5,maxBarThickness:26}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,grid:{color:th.grid},ticks:{callback:v=>v+"%"}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-
-  const ai=avgItemsPerOrderTrend();
-  const elAI=document.getElementById("chartItemsPerOrder");
-  if(elAI)s.charts.itemsPerOrder=new Chart(elAI,{
-    type:"line",
-    data:{labels:ai.labels,datasets:[{data:ai.values,borderColor:"#2f6f7a",backgroundColor:"#2f6f7a22",fill:true,tension:.35,pointRadius:3,pointBackgroundColor:"#2f6f7a",borderWidth:2.5}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:th.grid}},x:{grid:{display:false}}},maintainAspectRatio:false}
-  });
-}
-
+/* ---------------- shell ---------------- */
 function render(){
-  document.documentElement.dir=s.lang==="ar"?"rtl":"ltr";
-  document.documentElement.setAttribute("data-theme",s.theme);
-  document.getElementById("app").innerHTML =
-    s.view==="months" ? monthsView() :
-    s.view==="tables" ? tablesView() :
-    s.view==="qr"     ? qrView()     :
-    manager();
-  bind();
-  renderCharts();
-  renderModal();
-  tickLate();
-  if(s.view==="qr") renderQR();
+  Object.values(S.charts).forEach(c=>c.destroy()); S.charts = {};
+  document.getElementById("app").innerHTML = `
+  <header class="app-top"><div class="bar">
+    <a class="brand" href="manager.html"><img src="assets/img/logo-light.png" alt="Milex"><span class="tag">${t("لوحة المدير","Manager")}</span></a>
+    <span class="spacer"></span>${M.liveBadge(S.live)}
+    <button class="btn btn-sm icon-btn" id="bTheme">${I(M.theme==="dark"?"sun":"moon")}</button>
+    <button class="btn btn-sm" id="bLang">${I("globe")}<span class="hide-sm">${t("EN","ع")}</span></button>
+    ${M.userPill(S.staff)}
+    <button class="btn btn-sm icon-btn" onclick="Milex.signOut()" title="${t("خروج","Sign out")}">${I("logout")}</button>
+  </div><div class="lime-bar"></div></header>
+  <div class="shell">
+    <nav class="side">
+      <div class="nav">${NAV.map(([k,ic,l])=>`<button class="${S.tab===k?"on":""}" data-tab="${k}">${I(ic)} ${t(...l)}</button>`).join("")}
+        <div class="sep">${t("الشاشات","SCREENS")}</div></div>
+      <div class="screens">
+        <a href="./" target="_blank">${I("eye")} ${t("منيو الزبون","Customer menu")}</a>
+        <a href="kitchen.html" target="_blank">${I("chef")} ${t("المطبخ","Kitchen")}</a>
+        <a href="cashier.html" target="_blank">${I("cash")} ${t("الكاشير","Cashier")}</a>
+        <a href="qr/" target="_blank">${I("print")} ${t("كروت QR للطباعة","Printable QR cards")}</a>
+      </div>
+    </nav>
+    <main class="main" id="main"></main>
+  </div>`;
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; location.hash = S.tab; render(); });
+  document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); render(); };
+  document.getElementById("bTheme").onclick = () => { M.toggleTheme(); render(); };
+  ({ overview, orders, menu, tables, staff })[S.tab]?.();
+}
+const main = () => document.getElementById("main");
+const rangeSeg = () => `<div class="seg">${[["today",["اليوم","Today"]],["7d",["٧ أيام","7 days"]],["30d",["٣٠ يوم","30 days"]],["month",["الشهر ده","This month"]],["year",["السنة","Year"]]]
+  .map(([k,l])=>`<button class="${S.range===k?"on":""}" data-range="${k}">${t(...l)}</button>`).join("")}</div>`;
+function bindRange(){ document.querySelectorAll("[data-range]").forEach(b => b.onclick = async () => { S.range = b.dataset.range; render(); await loadOrders(); render(); }); }
+
+/* ---------------- overview ---------------- */
+function overview(){
+  const o = S.orders, p = S.prev, rev = revenue(o), prevRev = revenue(p), cnt = valid(o).length, paidCnt = o.filter(x=>x.payment_status==="paid").length;
+  const avg = paidCnt ? rev/paidCnt : 0, prep = avgPrep(o), unpaid = valid(o).filter(x=>x.payment_status!=="paid").reduce((a,x)=>a+Number(x.total),0);
+  const top = topItems(o), maxQ = Math.max(1,...top.map(x=>x.qty)), tt = topTables(o), maxT = Math.max(1,...tt.map(x=>x[1]));
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t(`أهلاً ${M.esc(S.staff.name||"")} 👋`,`Welcome back ${M.esc(S.staff.name||"")} 👋`)}</h1><p>${t("ملخص أداء المطعم","How the restaurant is doing")}</p></div>
+      <span class="spacer"></span>${rangeSeg()}<button class="btn btn-sm" id="bCsv">${I("download")} CSV</button></div>
+    <div class="kgrid">
+      <div class="k hero"><small>${I("wallet")} ${t("الإيراد المحصّل","Revenue collected")}</small><b class="num">${M.money(rev)}</b>${delta(rev,prevRev)}</div>
+      <div class="k"><small>${I("receipt")} ${t("عدد الطلبات","Orders")}</small><b class="num">${M.num(cnt)}</b>${delta(cnt,valid(p).length)}${unpaid?`<div class="delta down">${t("غير محصّل:","Uncollected:")} ${M.money(unpaid)}</div>`:""}</div>
+      <div class="k"><small>${I("cart")} ${t("متوسط الفاتورة","Average ticket")}</small><b class="num">${M.money(avg)}</b></div>
+      <div class="k"><small>${I("clock")} ${t("متوسط وقت التحضير","Avg prep time")}</small><b class="num">${prep==null?"—":M.num(prep.toFixed(1))+" "+t("دقيقة","min")}</b></div>
+    </div>
+    <div class="cgrid">
+      <div class="panel s8"><h3>${I("chart",18)} ${S.range==="today"?t("الإيراد بالساعة","Revenue by hour"):t("الإيراد اليومي","Daily revenue")}</h3><div class="chart"><canvas id="cRev"></canvas></div></div>
+      <div class="panel s4"><h3>${I("wallet",18)} ${t("طرق الدفع","Payment methods")}</h3><div class="chart"><canvas id="cPay"></canvas></div></div>
+      <div class="panel s6"><h3>${I("star",18)} ${t("الأكثر مبيعاً","Best sellers")}</h3>
+        <div class="rank">${top.length?top.map((x,i)=>`<div class="r"><span class="no">${M.num(i+1)}</span><div>${M.esc(M.itemName(x))}<i><span style="width:${x.qty/maxQ*100}%"></span></i></div><span style="text-align:end;line-height:1.3"><b class="num">${M.num(x.qty)}</b> <small class="muted">${t("مرة","sold")}</small><small class="muted num" style="display:block;font-size:12px">${M.money(x.rev)}</small></span></div>`).join(""):`<div class="empty">${t("مفيش بيانات","No data yet")}</div>`}</div></div>
+      <div class="panel s6"><h3>${I("clock",18)} ${t("أوقات الذروة","Peak hours")}</h3><div class="chart" style="height:230px"><canvas id="cHours"></canvas></div></div>
+      <div class="panel s6"><h3>${I("table",18)} ${t("أعلى الترابيزات إيراداً","Top tables")}</h3>
+        <div class="rank">${tt.length?tt.map(([n,v],i)=>`<div class="r"><span class="no">${M.num(n)}</span><div>${t("ترابيزة","Table")} ${M.num(n)}<i><span style="width:${v/maxT*100}%"></span></i></div><span class="num">${M.money(v)}</span></div>`).join(""):`<div class="empty">${t("مفيش بيانات","No data yet")}</div>`}</div></div>
+      <div class="panel s6"><h3>${I("flame",18)} ${t("حالة الطلبات","Order status")}</h3>
+        <div class="kgrid" style="grid-template-columns:repeat(3,1fr);margin:0">
+          ${["new","preparing","ready","served","cancelled"].map(s=>`<div class="k" style="padding:12px 14px"><small>${M.statusLabel(s)}</small><b class="num" style="font-size:22px">${M.num(o.filter(x=>(x.status==="paid"?"served":x.status)===s).length)}</b></div>`).join("")}
+          <div class="k" style="padding:12px 14px"><small>${t("لم يُحصّل","Unpaid")}</small><b class="num" style="font-size:22px;color:var(--red-500)">${M.num(valid(o).filter(x=>x.payment_status!=="paid").length)}</b></div>
+        </div></div>
+    </div>`;
+  bindRange();
+  document.getElementById("bCsv").onclick = exportCsv;
+  const dark = M.theme === "dark", grid = dark ? "#1B2B52" : "#EEF1F7", tick = dark ? "#8C9BBB" : "#66758F";
+  Chart.defaults.font.family = "Cairo"; Chart.defaults.color = tick;
+  const d = byDay(o);
+  S.charts.rev = new Chart(document.getElementById("cRev"), { type:"bar", data:{ labels:d.map(x=>x.label), datasets:[{ data:d.map(x=>x.v), backgroundColor:d.map((x,i)=>i===d.length-1?"#B3DD0B":(dark?"#1D66C9":"#04327F")), borderRadius:8, maxBarThickness:38 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>M.money(c.raw) } } }, scales:{ x:{ grid:{display:false}, reverse:M.lang==="ar" }, y:{ grid:{color:grid}, beginAtZero:true, position:M.lang==="ar"?"right":"left" } } } });
+  const pm = methods(o);
+  S.charts.pay = new Chart(document.getElementById("cPay"), { type:"doughnut", data:{ labels:[t("كاش","Cash"),t("كارت","Card"),t("محفظة","Wallet")], datasets:[{ data:[pm.cash,pm.card,pm.wallet], backgroundColor:["#B3DD0B",dark?"#3F7FE0":"#04327F",dark?"#9CC0FF":"#1D66C9"], borderWidth:0 }] },
+    options:{ maintainAspectRatio:false, cutout:"66%", plugins:{ legend:{ position:"bottom", labels:{ usePointStyle:true, padding:16 } }, tooltip:{ callbacks:{ label:c=>`${c.label}: ${M.money(c.raw)}` } } } } });
+  const h = hours(o);
+  S.charts.hours = new Chart(document.getElementById("cHours"), { type:"line", data:{ labels:h.map((_,i)=>M.pad(i)), datasets:[{ data:h, borderColor:dark?"#C8EC32":"#04327F", backgroundColor:"rgba(179,221,11,.25)", fill:true, tension:.4, pointRadius:0, borderWidth:2.5 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ grid:{display:false}, reverse:M.lang==="ar" }, y:{ grid:{color:grid}, beginAtZero:true, ticks:{ precision:0 }, position:M.lang==="ar"?"right":"left" } } } });
+}
+function exportCsv(){
+  const rows = [["id","table","created_at","status","payment_status","payment_method","total","items"]].concat(
+    S.orders.map(o=>[o.id,o.table_number,o.created_at,o.status,o.payment_status,o.payment_method||"",o.total,o.order_items.map(i=>`${i.quantity}x ${i.name_en||i.name_ar}`).join(" | ")]));
+  const csv = "\ufeff" + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = `milex-orders-${S.range}-${new Date().toISOString().slice(0,10)}.csv`; a.click();
 }
 
-document.addEventListener("keydown",e=>{ if(e.key==="Escape" && s.openTable!=null) closeTableModal(); });
+/* ---------------- orders ---------------- */
+function orders(){
+  const f = S.ofilter, q = S.oq.trim();
+  const list = S.orders.filter(o => (f==="all" || (f==="unpaid" ? (o.status!=="cancelled" && o.payment_status!=="paid") : (o.status==="paid"?"served":o.status)===f)) && (!q || String(o.table_number)===q || String(o.id)===q));
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t("الطلبات","Orders")}</h1><p>${M.num(list.length)} ${t("طلب","orders")}</p></div><span class="spacer"></span>${rangeSeg()}</div>
+    <div class="row" style="margin-bottom:14px;flex-wrap:wrap">
+      <div class="seg">${[["all",["الكل","All"]],["new",["جديد","New"]],["preparing",["بيتحضّر","Cooking"]],["ready",["جاهز","Ready"]],["served",["اتقدّم","Served"]],["unpaid",["غير مدفوع","Unpaid"]],["cancelled",["ملغي","Cancelled"]]]
+        .map(([k,l])=>`<button class="${f===k?"on":""}" data-of="${k}">${t(...l)}</button>`).join("")}</div>
+      <input class="input" id="oq" style="max-width:220px" placeholder="${t("رقم ترابيزة أو طلب","Table or order #")}" value="${M.esc(S.oq)}"></div>
+    <div class="panel tbl-wrap" style="padding:6px">${list.length ? `<table class="tbl"><thead><tr><th>#</th><th>${t("الترابيزة","Table")}</th><th>${t("الوقت","Time")}</th><th>${t("الأصناف","Items")}</th><th>${t("الإجمالي","Total")}</th><th>${t("الحالة","Status")}</th><th>${t("الدفع","Payment")}</th><th></th></tr></thead>
+      <tbody>${list.slice(0,300).map(o=>`<tr><td><b>${o.id}</b></td><td class="num">${M.num(o.table_number)}</td><td class="num" style="white-space:nowrap">${M.date(o.created_at)} · ${M.time(o.created_at)}</td>
+        <td style="max-width:320px">${o.order_items.map(i=>`${M.num(i.quantity)}× ${M.esc(M.itemName(i))}`).join("، ")}${o.note?`<div class="muted" style="font-size:12.5px">${I("note",13)} ${M.esc(o.note)}</div>`:""}</td>
+        <td class="num"><b>${M.money(o.total)}</b></td>
+        <td><select class="input" style="padding:6px 10px;width:auto" data-ost="${o.id}">${["new","preparing","ready","served","cancelled"].map(s=>`<option value="${s}" ${(o.status==="paid"?"served":o.status)===s?"selected":""}>${M.statusLabel(s)}</option>`).join("")}</select></td>
+        <td>${M.payBadge(o.payment_status)} <span class="muted" style="font-size:12px">${o.payment_status==="paid"?M.methodLabel(o.payment_method):""}</span></td>
+        <td>${o.payment_status!=="paid"&&o.status!=="cancelled"?`<button class="btn btn-sm" data-opay="${o.id}">${I("cash")} ${t("تحصيل","Collect")}</button>`:""}</td></tr>`).join("")}</tbody></table>`
+      : `<div class="empty">${I("receipt")}<div>${t("مفيش طلبات في الفترة دي","No orders in this period")}</div></div>`}</div>`;
+  bindRange();
+  document.querySelectorAll("[data-of]").forEach(b => b.onclick = () => { S.ofilter = b.dataset.of; orders(); });
+  document.getElementById("oq").onchange = e => { S.oq = e.target.value; orders(); };
+  document.querySelectorAll("[data-ost]").forEach(s => s.onchange = async () => { const r = await M.sb.from("orders").update({ status:s.value }).eq("id", +s.dataset.ost);
+    if(r.error) return M.toast(r.error.message, true); M.toast(t("اتحدّثت الحالة","Status updated")); await loadOrders(); });
+  document.querySelectorAll("[data-opay]").forEach(b => b.onclick = async () => { if(!confirm(t("تسجيل الطلب ده مدفوع كاش؟","Mark this order as paid in cash?"))) return;
+    const r = await M.sb.from("orders").update({ payment_status:"paid", payment_method:"cash", paid_at:new Date().toISOString() }).eq("id", +b.dataset.opay);
+    if(r.error) return M.toast(r.error.message, true); await loadOrders(); orders(); });
+}
 
-init();
+/* ---------------- menu ---------------- */
+const catName = k => { const c = S.cats.find(x=>x.key===k); return c ? (M.lang==="ar"?c.name_ar:c.name_en) : k; };
+function menu(){
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t("المنيو","Menu")}</h1><p>${M.num(S.menu.length)} ${t("صنف","items")} · ${M.num(S.menu.filter(m=>m.active).length)} ${t("ظاهر للزباين","visible to guests")}</p></div><span class="spacer"></span>
+      <button class="btn" id="bCats">${I("list")} ${t("الأقسام","Categories")}</button><button class="btn btn-accent" id="bAdd">${I("plus")} ${t("صنف جديد","New item")}</button></div>
+    ${S.cats.map(c=>{ const items = S.menu.filter(m=>m.category===c.key); if(!items.length) return "";
+      return `<div class="row" style="margin:18px 0 10px"><h3 style="margin:0;font-weight:900">${M.esc(M.lang==="ar"?c.name_ar:c.name_en)}</h3><span class="muted" style="font-weight:700">(${M.num(items.length)})</span></div>
+      <div class="mgrid">${items.map(m=>`<div class="mi ${m.active?"":"off"}"><div class="im"><img src="${M.esc(m.image_url||"assets/img/icon-512.png")}" alt="" loading="lazy">
+        <div class="flags">${m.featured?`<span class="badge" style="background:var(--lime-500);color:var(--lime-ink)">${I("star",12)} ${t("مميز","Featured")}</span>`:""}${!m.active?`<span class="badge b-cancelled">${t("مخفي","Hidden")}</span>`:""}</div></div>
+        <div class="bd"><h4>${M.esc(M.itemName(m))}</h4><div class="muted" style="font-size:13px">${M.esc(M.lang==="ar"?m.name_en:m.name_ar)}</div>
+        <div class="row2"><b class="num" style="color:var(--navy-700)">${M.money(m.price)}</b><span class="spacer"></span>
+          <label class="switch" title="${t("ظاهر","Visible")}"><input type="checkbox" data-act="${m.id}" ${m.active?"checked":""}><span></span></label>
+          <button class="btn btn-sm icon-btn" data-edit="${m.id}" style="width:36px;height:36px">${I("edit")}</button></div></div></div>`).join("")}</div>`; }).join("")}
+    ${S.menu.filter(m=>!S.cats.some(c=>c.key===m.category)).length ? `<div class="panel" style="margin-top:16px">${t("أصناف من غير قسم:","Items without a category:")} ${S.menu.filter(m=>!S.cats.some(c=>c.key===m.category)).map(m=>`<button class="btn btn-sm" data-edit="${m.id}">${M.esc(M.itemName(m))}</button>`).join(" ")}</div>` : ""}`;
+  document.getElementById("bAdd").onclick = () => itemForm();
+  document.getElementById("bCats").onclick = catsForm;
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => itemForm(S.menu.find(m=>m.id===+b.dataset.edit)));
+  document.querySelectorAll("[data-act]").forEach(c => c.onchange = async () => { const r = await M.sb.from("menu_items").update({ active:c.checked }).eq("id", +c.dataset.act);
+    if(r.error) return M.toast(r.error.message, true); M.toast(c.checked?t("الصنف ظاهر في المنيو","Item is visible"):t("الصنف اتخفى من المنيو","Item hidden")); await loadMenu(); menu(); });
+}
+function modal(html){ const m = document.getElementById("modal"); m.innerHTML = html; M.open("modal"); m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>M.close("modal")); return m; }
+function itemForm(it){
+  const x = it || { name_ar:"", name_en:"", description_ar:"", description_en:"", category: S.cats[0]?.key || "mains", price:"", image_url:"", active:true, featured:false, sort_order: (S.menu.length+1) };
+  const m = modal(`
+    <div class="sheet-head"><h3>${it?t("تعديل صنف","Edit item"):t("صنف جديد","New item")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <form class="sheet-body" id="fItem"><div class="form-grid">
+      <div class="field"><label>${t("الاسم بالعربي","Arabic name")}</label><input class="input" name="name_ar" required value="${M.esc(x.name_ar)}"></div>
+      <div class="field"><label>${t("الاسم بالإنجليزي","English name")}</label><input class="input" name="name_en" required dir="ltr" value="${M.esc(x.name_en)}"></div>
+      <div class="field full"><label>${t("الوصف بالعربي","Arabic description")}</label><textarea class="input" name="description_ar" style="min-height:64px">${M.esc(x.description_ar||"")}</textarea></div>
+      <div class="field full"><label>${t("الوصف بالإنجليزي","English description")}</label><textarea class="input" name="description_en" dir="ltr" style="min-height:64px">${M.esc(x.description_en||"")}</textarea></div>
+      <div class="field"><label>${t("القسم","Category")}</label><select class="input" name="category">${S.cats.map(c=>`<option value="${c.key}" ${c.key===x.category?"selected":""}>${M.esc(M.lang==="ar"?c.name_ar:c.name_en)}</option>`).join("")}</select></div>
+      <div class="field"><label>${t("السعر","Price")} (${t(C.CURRENCY_AR,C.CURRENCY_EN)})</label><input class="input num" name="price" type="number" min="0" step="0.5" required value="${M.esc(x.price)}"></div>
+      <div class="field full"><label>${t("الصورة","Photo")}</label><div class="imgpick"><img id="prev" src="${M.esc(x.image_url||"assets/img/icon-512.png")}" alt="">
+        <div class="stack" style="flex:1;gap:8px"><input type="file" accept="image/*" id="file" class="input" style="padding:8px">
+        <input class="input" name="image_url" dir="ltr" placeholder="${t("أو حط لينك صورة","or paste an image link")}" value="${M.esc(x.image_url||"")}"></div></div></div>
+      <div class="toggle-row"><span>${t("ظاهر في المنيو","Visible on menu")}</span><label class="switch"><input type="checkbox" name="active" ${x.active?"checked":""}><span></span></label></div>
+      <div class="toggle-row"><span>${t("صنف مميز","Featured")}</span><label class="switch"><input type="checkbox" name="featured" ${x.featured?"checked":""}><span></span></label></div>
+      <div class="field"><label>${t("الترتيب","Order")}</label><input class="input num" name="sort_order" type="number" value="${M.esc(x.sort_order)}"></div>
+    </div></form>
+    <div class="sheet-foot row">${it?`<button class="btn btn-danger" id="bDel">${I("trash")} ${t("حذف","Delete")}</button>`:""}<span class="spacer"></span>
+      <button class="btn" data-x>${t("إلغاء","Cancel")}</button><button class="btn btn-primary" id="bSave">${I("check")} ${t("حفظ","Save")}</button></div>`);
+  const file = m.querySelector("#file"), url = m.querySelector("[name=image_url]");
+  file.onchange = () => { if(file.files[0]) m.querySelector("#prev").src = URL.createObjectURL(file.files[0]); };
+  url.oninput = () => { if(url.value) m.querySelector("#prev").src = url.value; };
+  m.querySelector("#bSave").onclick = async () => {
+    const f = m.querySelector("#fItem"); if(!f.reportValidity()) return; const fd = new FormData(f), btn = m.querySelector("#bSave"); btn.disabled = true;
+    let image_url = String(fd.get("image_url")||"").trim() || null;
+    if(file.files[0]){ const fl = file.files[0], path = `items/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${(fl.name.split(".").pop()||"jpg").toLowerCase()}`;
+      const up = await M.sb.storage.from("menu").upload(path, fl, { cacheControl:"31536000", upsert:false });
+      if(up.error){ btn.disabled = false; return M.toast(up.error.message, true); }
+      image_url = M.sb.storage.from("menu").getPublicUrl(path).data.publicUrl; }
+    const row = { name_ar:fd.get("name_ar"), name_en:fd.get("name_en"), description_ar:fd.get("description_ar")||null, description_en:fd.get("description_en")||null,
+      category:fd.get("category"), price:Number(fd.get("price")), image_url, active:!!fd.get("active"), featured:!!fd.get("featured"), sort_order:Number(fd.get("sort_order")||0) };
+    const r = it ? await M.sb.from("menu_items").update(row).eq("id", it.id) : await M.sb.from("menu_items").insert(row);
+    if(r.error){ btn.disabled = false; return M.toast(r.error.message, true); }
+    M.close("modal"); M.toast(t("اتحفظ ✅","Saved ✅")); await loadMenu(); menu();
+  };
+  it && (m.querySelector("#bDel").onclick = async () => { if(!confirm(t("حذف الصنف نهائياً؟ (لو عايز تخفيه بس، اقفل زرار الظهور)","Delete permanently? (to just hide it, switch off visibility)"))) return;
+    const r = await M.sb.from("menu_items").delete().eq("id", it.id);
+    if(r.error) return M.toast(t("مش هينفع يتحذف لأنه موجود في طلبات قديمة. اخفيه بدل كده.","It appears in past orders — hide it instead."), true);
+    M.close("modal"); await loadMenu(); menu(); });
+}
+function catsForm(){
+  const m = modal(`
+    <div class="sheet-head"><h3>${t("أقسام المنيو","Menu categories")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <div class="sheet-body"><div class="stack">${S.cats.map(c=>`<div class="row" data-ck="${c.key}"><input class="input" value="${M.esc(c.name_ar)}" data-f="name_ar"><input class="input" dir="ltr" value="${M.esc(c.name_en)}" data-f="name_en">
+      <input class="input num" style="width:80px" type="number" value="${c.sort_order}" data-f="sort_order"><button class="btn btn-sm icon-btn" data-cdel="${c.key}" style="width:40px">${I("trash")}</button></div>`).join("")}
+      <div class="divider"></div><div class="row"><input class="input" id="nAr" placeholder="${t("قسم جديد (عربي)","New (Arabic)")}"><input class="input" id="nEn" dir="ltr" placeholder="${t("قسم جديد (إنجليزي)","New (English)")}"><button class="btn btn-accent" id="cAdd">${I("plus")}</button></div></div></div>
+    <div class="sheet-foot row"><span class="spacer"></span><button class="btn btn-primary" id="cSave">${I("check")} ${t("حفظ","Save")}</button></div>`);
+  m.querySelector("#cAdd").onclick = async () => { const ar = m.querySelector("#nAr").value.trim(), en = m.querySelector("#nEn").value.trim(); if(!ar||!en) return;
+    const key = en.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || ("cat-"+Date.now());
+    const r = await M.sb.from("menu_categories").insert({ key, name_ar:ar, name_en:en, sort_order:S.cats.length+1 }); if(r.error) return M.toast(r.error.message, true);
+    await loadMenu(); catsForm(); };
+  m.querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { if(S.menu.some(x=>x.category===b.dataset.cdel)) return M.toast(t("القسم فيه أصناف. انقلها الأول.","Move its items first."), true);
+    await M.sb.from("menu_categories").delete().eq("key", b.dataset.cdel); await loadMenu(); catsForm(); });
+  m.querySelector("#cSave").onclick = async () => { for(const row of m.querySelectorAll("[data-ck]")){ const u = {}; row.querySelectorAll("[data-f]").forEach(i=>u[i.dataset.f]= i.type==="number"?Number(i.value):i.value);
+      await M.sb.from("menu_categories").update(u).eq("key", row.dataset.ck); } M.close("modal"); M.toast(t("اتحفظ ✅","Saved ✅")); await loadMenu(); menu(); };
+}
+
+/* ---------------- tables & QR ---------------- */
+const tableUrl = n => `${C.SITE_URL}?table=${n}`;
+function tables(){
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t("الترابيزات و QR","Tables & QR codes")}</h1><p>${t("كل ترابيزة ليها كود بيفتح المنيو على رقمها","Each table has a code that opens the menu on that table")}</p></div><span class="spacer"></span>
+      <a class="btn btn-accent" href="qr/" target="_blank">${I("print")} ${t("كروت جاهزة للطباعة","Print-ready cards")}</a></div>
+    <div class="qgrid">${Array.from({length:C.TABLES},(_,i)=>i+1).map(n=>`<div class="qc"><b style="font-size:17px">${t("ترابيزة","Table")} ${M.num(n)}</b><div class="qbox" id="q${n}"></div>
+      <div class="lnk">${M.esc(tableUrl(n))}</div><div class="acts"><button class="btn btn-sm" data-copy="${n}">${I("copy")}</button><a class="btn btn-sm" href="${M.esc(tableUrl(n))}" target="_blank">${I("eye")}</a>
+      <a class="btn btn-sm" href="qr/table-${M.pad(n)}.png" download>${I("download")}</a></div></div>`).join("")}</div>`;
+  for(let n=1;n<=C.TABLES;n++) new QRCode(document.getElementById("q"+n), { text: tableUrl(n), width:280, height:280, colorDark:"#061E48", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M });
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText(tableUrl(+b.dataset.copy)); M.toast(t("اتنسخ اللينك","Link copied")); }catch(e){} });
+}
+
+/* ---------------- staff ---------------- */
+function staff(){
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t("الموظفين","Staff")}</h1><p>${t("كل موظف بيدخل بحسابه، وبيشوف الشاشة اللي تخص دوره بس","Each person signs in with their own account and only sees their screen")}</p></div><span class="spacer"></span>
+      <button class="btn btn-accent" id="bNew">${I("plus")} ${t("موظف جديد","Add staff")}</button></div>
+    <div class="panel tbl-wrap" style="padding:6px"><table class="tbl"><thead><tr><th>${t("الاسم","Name")}</th><th>${t("الإيميل","Email")}</th><th>${t("الدور","Role")}</th><th>${t("من","Since")}</th><th></th></tr></thead>
+      <tbody>${S.team.map(p=>`<tr><td><div class="row">${M.userPill(p).replace('class="hide-sm"',"")}</div></td><td dir="ltr" style="text-align:start">${M.esc(p.email)}</td>
+        <td>${p.user_id===S.staff.user_id?`<span class="badge b-ready">${M.roleLabel(p.role)}</span>`:`<select class="input" style="padding:6px 10px;width:auto" data-role="${p.user_id}">${["manager","cashier","kitchen"].map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${M.roleLabel(r)}</option>`).join("")}</select>`}</td>
+        <td class="num">${M.date(p.created_at)}</td>
+        <td>${p.user_id!==S.staff.user_id?`<button class="btn btn-sm btn-danger" data-rm="${p.user_id}">${I("trash")}</button>`:`<span class="muted" style="font-size:12px">${t("ده انت","You")}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+  document.getElementById("bNew").onclick = staffForm;
+  document.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { const r = await M.sb.from("staff").update({ role:s.value }).eq("user_id", s.dataset.role);
+    if(r.error) return M.toast(r.error.message, true); M.toast(t("اتغيّر الدور","Role updated")); await loadTeam(); });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { if(!confirm(t("حذف حساب الموظف ده؟","Remove this staff account?"))) return;
+    const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"delete", user_id:b.dataset.rm } });
+    if(error || !data?.success){ const r = await M.sb.from("staff").delete().eq("user_id", b.dataset.rm); if(r.error) return M.toast(r.error.message, true); }
+    M.toast(t("اتشال","Removed")); await loadTeam(); staff(); });
+}
+function staffForm(){
+  const m = modal(`
+    <div class="sheet-head"><h3>${t("موظف جديد","Add a staff member")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <form class="sheet-body stack" id="fStaff">
+      <div class="field"><label>${t("الاسم","Name")}</label><input class="input" name="name" required></div>
+      <div class="field"><label>${t("الإيميل","Email")}</label><input class="input" name="email" type="email" dir="ltr" required></div>
+      <div class="field"><label>${t("كلمة المرور (٨ حروف على الأقل)","Password (min. 8 characters)")}</label><input class="input" name="password" type="text" dir="ltr" minlength="8" required></div>
+      <div class="field"><label>${t("الدور","Role")}</label><select class="input" name="role"><option value="cashier">${M.roleLabel("cashier")}</option><option value="kitchen">${M.roleLabel("kitchen")}</option><option value="manager">${M.roleLabel("manager")}</option></select></div>
+      <p class="muted" style="margin:0;font-size:13px">${t("ادّي الموظف الإيميل وكلمة المرور، ويقدر يغيّرها بعدين.","Share the email and password with the person.")}</p>
+    </form>
+    <div class="sheet-foot row"><span class="spacer"></span><button class="btn" data-x>${t("إلغاء","Cancel")}</button><button class="btn btn-primary" id="bSaveS">${I("check")} ${t("إنشاء الحساب","Create account")}</button></div>`);
+  m.querySelector("#bSaveS").onclick = async () => {
+    const f = m.querySelector("#fStaff"); if(!f.reportValidity()) return; const fd = Object.fromEntries(new FormData(f)), btn = m.querySelector("#bSaveS"); btn.disabled = true;
+    const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"create", ...fd, email: fd.email.trim().toLowerCase() } });
+    if(error || !data?.success){ btn.disabled = false; return M.toast(data?.error || t("مقدرناش ننشئ الحساب","Couldn't create the account"), true); }
+    M.close("modal"); M.toast(t("الحساب اتعمل ✅","Account created ✅")); await loadTeam(); staff();
+  };
+}
+
+M.staffGate({ roles:["manager"], screen: t("لوحة المدير","Manager dashboard"), onReady: async ctx => {
+  S.staff = ctx.staff; render(); await refresh();
+  let tm; M.live("milex-manager", ["orders","menu_items","menu_categories"], () => { clearTimeout(tm); tm = setTimeout(async()=>{ await loadOrders(); if(["overview","orders"].includes(S.tab) && !document.querySelector(".sheet.open")) render(); }, 1500); },
+    st => { if(st!==S.live){ S.live = st; } });
+}});
 </script>
 </body>
 </html>
