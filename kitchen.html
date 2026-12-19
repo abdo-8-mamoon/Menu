@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-page="kitchen" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Milex Restaurant — المطبخ</title>
 <meta name="theme-color" content="#030B1E">
-<link rel="icon" href="assets/img/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/app-kitchen-192.png">
 <link rel="manifest" href="app-kitchen.webmanifest">
-<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/app-kitchen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Milex Kitchen">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/milex.css">
@@ -54,6 +59,10 @@ html.dark .sound-off{color:#FFC861}.sound-off svg{width:22px;height:22px}
 .col-empty svg{width:40px;height:40px;opacity:.4;margin:0 auto 8px;display:block}
 @media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.stats .stat:nth-child(n+4){display:none}}
 @media(max-width:860px){.board{grid-template-columns:1fr}.col{min-height:auto}.hide-sm{display:none}}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 0}.stats .stat:nth-child(n+4){display:flex}
+  .stat{padding:10px 12px;gap:10px}.stat .ic{width:36px;height:36px}.stat b{font-size:20px}
+  .clock{display:none}.board{padding:12px;gap:12px}.sound-off{margin:12px 12px 0;width:calc(100% - 24px)}
+  .tk li{font-size:16px}.tno{font-size:19px;padding:3px 10px}}
 </style>
 </head>
 <body>

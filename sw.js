@@ -2,10 +2,10 @@
    opening fast. Pages and assets are always fetched fresh when online;
    the saved copy is only used when the network is down. Live data
    (Supabase) is never cached. */
-const CACHE = "milex-v2";
+const CACHE = "milex-v3";
 const SHELL = ["./", "./index.html", "./kitchen.html", "./cashier.html", "./manager.html",
   "./assets/css/milex.css", "./assets/js/config.js", "./assets/js/core.js",
-  "./assets/img/logo.png", "./assets/img/logo-light.png", "./assets/img/icon-192.png"];
+  "./assets/img/logo.png", "./assets/img/logo-light.png", "./assets/img/icon-192.png", "./assets/img/favicon-32.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener("activate", e => {

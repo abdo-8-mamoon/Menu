@@ -209,3 +209,31 @@ html.embed body{background:transparent}
 .vol{display:flex;align-items:center;gap:6px}
 .vol input[type=range]{width:90px;accent-color:var(--lime-500)}
 @media(max-width:700px){.vol input[type=range]{width:60px}}
+
+/* ---------- phones & small tablets ---------- */
+html,body{overflow-x:clip}
+.app-top .bar > *{min-width:0}
+@media(max-width:640px){
+  .app-top .bar{gap:6px;padding:8px 10px}
+  .app-top .brand{gap:8px}
+  .app-top .brand img{height:22px}
+  .app-top .brand .tag{font-size:11px;padding:2px 8px}
+  .live{font-size:0;gap:0;padding:8px}
+  .user-pill{display:none}
+  .app-top .btn{padding:7px 9px}
+  .app-top .btn.icon-btn{width:34px;height:34px}
+  .app-top .hide-sm{display:none}
+  .vol input[type=range]{display:none}
+  .btn-lg{padding:12px 16px;font-size:15px}
+  .sheet-head,.sheet-body,.sheet-foot{padding-inline:16px}
+  .sheet.center{width:calc(100vw - 20px);max-height:88vh}
+  .toast{font-size:14px}
+}
+@media(max-width:380px){ .app-top .brand .tag{display:none} }
+/* big screens: keep lines from getting too long */
+@media(min-width:1800px){ body{font-size:17px} }
+/* installed app on phones with a notch: keep content clear of the status bar */
+.app-top{padding-top:env(safe-area-inset-top)}
+.hero-top{padding-top:max(16px, env(safe-area-inset-top))}
+.tool{padding-top:env(safe-area-inset-top)}
+@media (display-mode: standalone){ body{overscroll-behavior-y:none} }

@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-page="cashier">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Milex Restaurant — الكاشير</title>
 <meta name="theme-color" content="#061E48">
-<link rel="icon" href="assets/img/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/app-cashier-192.png">
 <link rel="manifest" href="app-cashier.webmanifest">
-<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/app-cashier-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Milex Cashier">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/milex.css">
@@ -69,6 +74,10 @@ aside .card{margin-bottom:14px}
 }
 @media(max-width:1000px){.layout{grid-template-columns:1fr}}
 @media(max-width:700px){.hide-sm{display:none}}
+@media(max-width:640px){.layout{padding:12px;gap:12px}.tables{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+  .tile{min-height:104px;padding:10px;border-radius:14px}.tile .no{font-size:24px}.tile .ic{width:26px;height:26px;top:8px;inset-inline-end:8px}
+  .head2 h1{font-size:19px}.legend{gap:8px;font-size:12px}.alert{padding:8px 12px;font-size:13.5px}
+  .qrbox img,.qrbox canvas{width:160px!important;height:160px!important}.kpi.wide b{font-size:22px}}
 </style>
 </head>
 <body>
