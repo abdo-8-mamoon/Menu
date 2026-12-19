@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-page="manager">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Milex — لوحة المدير</title>
+<title>Milex Restaurant — لوحة المدير</title>
 <meta name="theme-color" content="#061E48">
 <link rel="icon" href="assets/img/favicon.png">
+<link rel="manifest" href="app-manager.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/milex.css">
 <style>
 .shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 60px)}
-.side{background:var(--surface);border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}
+.side{background:var(--surface);border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:11px 14px;border-radius:12px;font-weight:800;color:var(--ink-2);text-align:start}
 .nav button svg{width:20px;height:20px}
@@ -79,6 +81,71 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 @media(max-width:1200px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.s8,.s4,.s6{grid-column:span 12}}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:10px}
   .nav{flex-direction:row;overflow:auto}.nav .sep,.side .screens{display:none}.nav button{white-space:nowrap}.hide-sm{display:none}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+
+.mainwrap{min-width:0;position:relative}
+.frames{display:flex;flex-direction:column;height:calc(100vh - 64px)}
+.framebar{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.framebar b{font-size:16px;font-weight:900}
+.screen-frame{flex:1;width:100%;border:0;background:var(--bg)}
+.nbadge{margin-inline-start:auto;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--lime-500);color:var(--lime-ink);font-size:12px;display:grid;place-items:center}
+.kgrid .k:nth-child(n+5){}
+.mini-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.mk{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:start;transition:.15s}
+.mk:hover{border-color:var(--blue-500);transform:translateY(-2px)}
+.mk b{font-size:19px;font-weight:900;line-height:1.2}.mk small{color:var(--muted);font-weight:700;font-size:12.5px}
+.mk .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}.mk .ic svg{width:19px;height:19px}
+.mk.bad{border-color:var(--red-500)}.mk.warn{border-color:var(--amber-500)}
+.ic-blue{background:var(--blue-100);color:var(--blue-600)}.ic-amber{background:var(--amber-100);color:#B87400}.ic-lime{background:var(--lime-100);color:var(--lime-600)}.ic-red{background:var(--red-100);color:var(--red-500)}
+html.dark .ic-blue{color:#9CC0FF}html.dark .ic-amber{color:var(--amber-500)}html.dark .ic-lime{color:var(--lime-400)}
+.s7{grid-column:span 7}.s5{grid-column:span 5}
+.live-list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}
+.lo{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:14px}
+.lo .tno{background:var(--lime-500);color:var(--lime-ink);font-weight:900;border-radius:10px;padding:2px 10px;font-size:18px}
+.lo-b{flex:1;min-width:0}.lo-items{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.wrap{flex-wrap:wrap}
+.custom-range{margin-top:10px;gap:8px}.custom-range .input{width:auto;padding:8px 10px}
+.bar-cell{display:flex;align-items:center;gap:8px;min-width:120px}.bar-cell i{display:block;height:7px;border-radius:9px;background:linear-gradient(90deg,var(--lime-500),var(--lime-400));flex:none;max-width:70px}
+.bar-cell span{font-size:12.5px;font-weight:800}
+.rep h3 .spacer{flex:1}
+.catbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.catbar .chip{text-decoration:none;color:var(--ink)}.catbar .chip small{color:var(--muted);font-weight:800}
+.catbar .chip.off{opacity:.6}
+.add-chip{border-style:dashed;color:var(--blue-600)}
+.cat-head{margin:20px 0 10px}.cat-head h3{margin:0;font-weight:900}
+.empty.small{padding:16px;border:1px dashed var(--line);border-radius:16px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.cat-row.off{opacity:.65}.cat-row .arrows{display:flex;flex-direction:column;gap:2px}.cat-row .arrows .btn{width:28px;height:22px;font-size:10px;padding:0}
+.cr-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.tcount{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.stepper.big{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:4px}
+.stepper.big button{width:40px;height:40px;border:0;background:var(--blue-50);border-radius:10px;display:grid;place-items:center}
+.stepper.big button svg{width:18px;height:18px}
+.stepper.big input{width:70px;text-align:center;border:0;background:transparent;font-size:20px;font-weight:900;outline:none}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.sc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sc-mail{font-weight:700;color:var(--ink-2);text-align:start}
+.sc-acts .input{padding:7px 10px;width:auto;flex:1}
+.cred{border:2px dashed var(--lime-500);border-radius:18px;padding:18px;background:var(--surface-2)}
+.cred img{height:32px;margin-bottom:12px}
+.cr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-2)}.cr span{color:var(--muted);font-weight:700}.cr b{word-break:break-all;text-align:end}
+.price-c{color:var(--navy-700)}html.dark .price-c{color:var(--lime-400)}
+.menu-toggle{display:none!important}
+@media(max-width:1300px){.mini-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1200px){.s7,.s5{grid-column:span 12}}
+@media(max-width:900px){
+  .menu-toggle{display:inline-flex!important}
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed!important;top:64px;bottom:0;inset-inline-start:0;width:260px;height:auto!important;z-index:60;transform:translateX(-110%);transition:.25s;box-shadow:var(--shadow-lg);border-bottom:0!important}
+  [dir=rtl] .side{transform:translateX(110%)}
+  .side.open{transform:none!important}
+  .side .nav{flex-direction:column!important;overflow:visible}.side .nav .sep{display:block!important}
+  .mini-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+  .app-top,.side,.no-print,.framebar{display:none!important}
+  .shell{display:block}.main{padding:0}.panel,.k{break-inside:avoid;box-shadow:none}
+  body{background:#fff}
+}
 </style>
 </head>
 <body>
@@ -90,150 +157,336 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/core.js"></script>
+<script src="assets/js/qrcards.js"></script>
 <script>
 const M = Milex, t = M.t, I = M.icon, C = M.cfg;
-const S = { staff:null, tab: location.hash.slice(1) || "overview", range:"7d", orders:[], prev:[], menu:[], cats:[], team:[], live:"online",
-  ofilter:"all", oq:"", charts:{} };
+const S = { staff:null, tab: location.hash.slice(1) || "overview", range:"7d", cfrom:"", cto:"", orders:[], prev:[], today:[], yesterday:[],
+  openSessions:[], menu:[], cats:[], team:[], live:"online", ofilter:"all", oq:"", charts:{}, frames:{} };
 const NAV = [
-  ["overview","chart",["نظرة عامة","Overview"]],
+  ["overview","chart",["لوحة اليوم","Today"]],
+  ["reports","note",["التقارير","Reports"]],
   ["orders","receipt",["الطلبات","Orders"]],
   ["menu","utensils",["المنيو","Menu"]],
   ["tables","qr",["الترابيزات و QR","Tables & QR"]],
   ["staff","users",["الموظفين","Staff"]]
 ];
+const SCREENS = [
+  ["s-kitchen","chef",["المطبخ","Kitchen"],"kitchen.html?embed=1"],
+  ["s-cashier","cash",["الكاشير","Cashier"],"cashier.html?embed=1"],
+  ["s-menu","eye",["منيو الزبون","Customer menu"],"index.html?embed=1"],
+  ["s-qr","print",["كروت QR للطباعة","QR cards"],"qr/?embed=1"]
+];
 
-/* ---------------- data ---------------- */
-function rangeStart(r){ const d = new Date(); d.setHours(0,0,0,0);
-  if(r==="today") return d; if(r==="7d"){ d.setDate(d.getDate()-6); return d; } if(r==="30d"){ d.setDate(d.getDate()-29); return d; }
-  if(r==="month"){ d.setDate(1); return d; } if(r==="year"){ d.setMonth(0,1); return d; } return d; }
-function rangeDays(r){ return Math.max(1, Math.round((Date.now() - rangeStart(r)) / 864e5)); }
+/* ---------------- dates & data ---------------- */
+const dayStart = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const isoDay = d => `${d.getFullYear()}-${M.pad(d.getMonth()+1)}-${M.pad(d.getDate())}`;
+function rangeBounds(r){
+  const today = dayStart(new Date()), tomorrow = addDays(today, 1);
+  switch(r){
+    case "today": return [today, tomorrow];
+    case "yesterday": return [addDays(today,-1), today];
+    case "7d": return [addDays(today,-6), tomorrow];
+    case "30d": return [addDays(today,-29), tomorrow];
+    case "month": return [new Date(today.getFullYear(), today.getMonth(), 1), tomorrow];
+    case "lastmonth": return [new Date(today.getFullYear(), today.getMonth()-1, 1), new Date(today.getFullYear(), today.getMonth(), 1)];
+    case "year": return [new Date(today.getFullYear(), 0, 1), tomorrow];
+    case "custom": { const a = S.cfrom ? dayStart(new Date(S.cfrom+"T00:00")) : addDays(today,-6), b = S.cto ? addDays(dayStart(new Date(S.cto+"T00:00")),1) : tomorrow; return [a, b > a ? b : addDays(a,1)]; }
+  }
+  return [addDays(today,-6), tomorrow];
+}
+const SELECT = "id,table_number,total,status,payment_status,payment_method,note,created_at,started_at,ready_at,served_at,paid_at,order_items(name_ar,name_en,quantity,price,menu_item_id)";
 async function fetchOrders(from, to){
   let all = [], page = 0;
   while(true){
-    let q = M.sb.from("orders").select("id,table_number,total,status,payment_status,payment_method,note,created_at,started_at,ready_at,served_at,paid_at,order_items(name_ar,name_en,quantity,price)")
-      .gte("created_at", from.toISOString()).order("created_at",{ascending:false}).range(page*1000, page*1000+999);
-    if(to) q = q.lt("created_at", to.toISOString());
-    const r = await q; if(r.error){ M.toast(r.error.message, true); break; }
+    const r = await M.sb.from("orders").select(SELECT).gte("created_at", from.toISOString()).lt("created_at", to.toISOString())
+      .order("created_at",{ascending:false}).range(page*1000, page*1000+999);
+    if(r.error){ M.toast(r.error.message, true); break; }
     all = all.concat(r.data||[]); if(!r.data || r.data.length < 1000) break; page++;
   }
   return all;
 }
 async function loadOrders(){
-  const from = rangeStart(S.range), span = Date.now() - from;
-  const [cur, prev] = await Promise.all([fetchOrders(from), fetchOrders(new Date(from - span), from)]);
-  S.orders = cur; S.prev = prev;
+  const [a, b] = rangeBounds(S.range), span = b - a;
+  [S.orders, S.prev] = await Promise.all([fetchOrders(a, b), fetchOrders(new Date(a - span), a)]);
+}
+async function loadToday(){
+  const today = dayStart(new Date());
+  const [td, yd, ss] = await Promise.all([fetchOrders(today, addDays(today,1)), fetchOrders(addDays(today,-1), today),
+    M.sb.from("table_sessions").select("id,table_number,opened_at,bill_requested_at,waiter_called_at").eq("status","open").gte("opened_at", new Date(Date.now()-16*3600e3).toISOString())]);
+  S.today = td; S.yesterday = yd; S.openSessions = ss.data || [];
 }
 async function loadMenu(){
   const [m,c] = await Promise.all([M.sb.from("menu_items").select("*").order("sort_order").order("id"), M.sb.from("menu_categories").select("*").order("sort_order")]);
   S.menu = m.data || []; S.cats = c.data || [];
 }
 async function loadTeam(){ const r = await M.sb.from("staff").select("*").order("created_at"); S.team = r.data || []; }
-async function refresh(){ await Promise.all([loadOrders(), loadMenu(), loadTeam()]); render(); }
+async function refresh(){ await Promise.all([loadOrders(), loadToday(), loadMenu(), loadTeam(), M.loadSettings()]); render(); }
 
 /* ---------------- analytics ---------------- */
 const valid = list => list.filter(o => o.status !== "cancelled");
-const revenue = list => list.filter(o => o.payment_status === "paid").reduce((a,o)=>a+Number(o.total),0);
-function delta(cur, prev){ if(!prev) return ""; const d = (cur-prev)/prev*100; const up = d >= 0;
-  return `<div class="delta ${up?"up":"down"}">${up?"▲":"▼"} ${M.num(Math.abs(d).toFixed(0))}% ${t("عن الفترة اللي قبلها","vs previous period")}</div>`; }
-function avgPrep(list){ const m = list.filter(o=>o.ready_at).map(o=>(new Date(o.ready_at)-new Date(o.created_at))/60000).filter(x=>x>=0&&x<240);
-  return m.length ? m.reduce((a,b)=>a+b,0)/m.length : null; }
-function byDay(list){
-  const days = rangeDays(S.range) <= 1 ? 1 : rangeDays(S.range), start = rangeStart(S.range), out = [];
-  if(S.range === "today"){ for(let h=0;h<24;h++) out.push({ k:h, label:`${M.pad(h)}:00`, v:0 });
-    list.filter(o=>o.payment_status==="paid").forEach(o=>{ out[new Date(o.created_at).getHours()].v += Number(o.total); }); return out; }
-  for(let i=0;i<days;i++){ const d = new Date(start); d.setDate(d.getDate()+i); out.push({ k:d.toDateString(), label:d.toLocaleDateString(M.locale(),{day:"numeric",month:"short"}), v:0 }); }
-  list.filter(o=>o.payment_status==="paid").forEach(o=>{ const x = out.find(z=>z.k===new Date(o.created_at).toDateString()); if(x) x.v += Number(o.total); });
-  return out;
+const paid = list => list.filter(o => o.payment_status === "paid");
+const revenue = list => paid(list).reduce((a,o)=>a+Number(o.total),0);
+const sum = (list, f) => list.reduce((a,x)=>a+f(x),0);
+function delta(cur, prev, label){ if(!prev) return ""; const d = (cur-prev)/prev*100; const up = d >= 0;
+  return `<div class="delta ${up?"up":"down"}">${up?"▲":"▼"} ${M.num(Math.abs(d).toFixed(0))}% ${label || t("عن الفترة اللي قبلها","vs previous period")}</div>`; }
+function prepMinutes(list){ return list.filter(o=>o.ready_at).map(o=>(new Date(o.ready_at)-new Date(o.created_at))/60000).filter(x=>x>=0&&x<240); }
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const catOf = i => { const m = S.menu.find(x => x.id === i.menu_item_id) || S.menu.find(x => x.name_en === i.name_en); return m ? m.category : "other"; };
+const catName = k => { const c = S.cats.find(x=>x.key===k); return c ? (M.lang==="ar"?c.name_ar:c.name_en) : (k==="other"?t("أخرى","Other"):k); };
+function daily(list, a, b){
+  const days = [], oneDay = b - a <= 864e5;
+  if(oneDay){ for(let h=0;h<24;h++) days.push({ key:h, label:`${M.pad(h)}:00`, orders:0, rev:0, cash:0, card:0, wallet:0, cancelled:0 });
+    list.forEach(o => add(days[new Date(o.created_at).getHours()], o)); return days; }
+  for(let d = new Date(a); d < b; d = addDays(d,1)) days.push({ key:isoDay(d), label:d.toLocaleDateString(M.locale(),{day:"numeric",month:"short"}), date:isoDay(d), orders:0, rev:0, cash:0, card:0, wallet:0, cancelled:0 });
+  list.forEach(o => { const x = days.find(z => z.key === isoDay(new Date(o.created_at))); if(x) add(x, o); });
+  return days;
+  function add(x, o){ if(o.status==="cancelled"){ x.cancelled++; return; } x.orders++;
+    if(o.payment_status==="paid"){ const v = Number(o.total); x.rev += v; x[o.payment_method||"cash"] = (x[o.payment_method||"cash"]||0) + v; } }
 }
-function topItems(list){ const m = {}; valid(list).forEach(o=>o.order_items.forEach(i=>{ const k = i.name_en || i.name_ar; m[k] = m[k] || { ...i, qty:0, rev:0 }; m[k].qty += i.quantity; m[k].rev += i.quantity*Number(i.price); }));
-  return Object.values(m).sort((a,b)=>b.qty-a.qty).slice(0,6); }
-function hours(list){ const h = Array(24).fill(0); valid(list).forEach(o=>h[new Date(o.created_at).getHours()]++); return h; }
-function methods(list){ const m = { cash:0, card:0, wallet:0 }; list.filter(o=>o.payment_status==="paid").forEach(o=>{ m[o.payment_method||"cash"] = (m[o.payment_method||"cash"]||0) + Number(o.total); }); return m; }
-function topTables(list){ const m = {}; list.filter(o=>o.payment_status==="paid").forEach(o=>{ m[o.table_number] = (m[o.table_number]||0)+Number(o.total); });
-  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5); }
+function itemsReport(list){ const m = {}; valid(list).forEach(o=>o.order_items.forEach(i=>{ const k = i.name_en || i.name_ar;
+  m[k] = m[k] || { name_ar:i.name_ar, name_en:i.name_en, cat:catOf(i), qty:0, rev:0, orders:0 }; m[k].qty += i.quantity; m[k].rev += i.quantity*Number(i.price); m[k].orders++; }));
+  const tot = sum(Object.values(m), x=>x.rev) || 1; return Object.values(m).sort((a,b)=>b.rev-a.rev).map(x=>({ ...x, share:x.rev/tot*100 })); }
+function catsReport(list){ const m = {}; itemsReport(list).forEach(x=>{ m[x.cat] = m[x.cat] || { cat:x.cat, qty:0, rev:0 }; m[x.cat].qty += x.qty; m[x.cat].rev += x.rev; });
+  const tot = sum(Object.values(m), x=>x.rev) || 1; return Object.values(m).sort((a,b)=>b.rev-a.rev).map(x=>({ ...x, share:x.rev/tot*100 })); }
+function tablesReport(list){ const m = {}; valid(list).forEach(o=>{ m[o.table_number] = m[o.table_number] || { table:o.table_number, orders:0, rev:0 }; m[o.table_number].orders++;
+  if(o.payment_status==="paid") m[o.table_number].rev += Number(o.total); }); return Object.values(m).sort((a,b)=>b.rev-a.rev).map(x=>({ ...x, avg: x.orders ? x.rev/x.orders : 0 })); }
+function hoursReport(list){ const h = Array.from({length:24},(_,i)=>({ hour:i, orders:0, rev:0 })); valid(list).forEach(o=>{ const x = h[new Date(o.created_at).getHours()]; x.orders++; if(o.payment_status==="paid") x.rev += Number(o.total); }); return h; }
+function methodsReport(list){ const m = { cash:{count:0,total:0}, card:{count:0,total:0}, wallet:{count:0,total:0} };
+  paid(list).forEach(o=>{ const k = o.payment_method || "cash"; m[k] = m[k] || {count:0,total:0}; m[k].count++; m[k].total += Number(o.total); });
+  const tot = sum(Object.values(m), x=>x.total) || 1; return Object.entries(m).map(([k,v])=>({ method:k, ...v, share:v.total/tot*100 })); }
+function weekdayReport(list){ const d = Array.from({length:7},(_,i)=>({ day:i, orders:0, rev:0 })); valid(list).forEach(o=>{ const x = d[new Date(o.created_at).getDay()]; x.orders++; if(o.payment_status==="paid") x.rev += Number(o.total); }); return d; }
+const WEEKDAYS = [["الأحد","Sun"],["الاتنين","Mon"],["التلات","Tue"],["الأربع","Wed"],["الخميس","Thu"],["الجمعة","Fri"],["السبت","Sat"]];
 
 /* ---------------- shell ---------------- */
 function render(){
   Object.values(S.charts).forEach(c=>c.destroy()); S.charts = {};
-  document.getElementById("app").innerHTML = `
-  <header class="app-top"><div class="bar">
-    <a class="brand" href="manager.html"><img src="assets/img/logo-light.png" alt="Milex"><span class="tag">${t("لوحة المدير","Manager")}</span></a>
-    <span class="spacer"></span>${M.liveBadge(S.live)}
-    <button class="btn btn-sm icon-btn" id="bTheme">${I(M.theme==="dark"?"sun":"moon")}</button>
-    <button class="btn btn-sm" id="bLang">${I("globe")}<span class="hide-sm">${t("EN","ع")}</span></button>
-    ${M.userPill(S.staff)}
-    <button class="btn btn-sm icon-btn" onclick="Milex.signOut()" title="${t("خروج","Sign out")}">${I("logout")}</button>
-  </div><div class="lime-bar"></div></header>
-  <div class="shell">
-    <nav class="side">
-      <div class="nav">${NAV.map(([k,ic,l])=>`<button class="${S.tab===k?"on":""}" data-tab="${k}">${I(ic)} ${t(...l)}</button>`).join("")}
-        <div class="sep">${t("الشاشات","SCREENS")}</div></div>
-      <div class="screens">
-        <a href="./" target="_blank">${I("eye")} ${t("منيو الزبون","Customer menu")}</a>
-        <a href="kitchen.html" target="_blank">${I("chef")} ${t("المطبخ","Kitchen")}</a>
-        <a href="cashier.html" target="_blank">${I("cash")} ${t("الكاشير","Cashier")}</a>
-        <a href="qr/" target="_blank">${I("print")} ${t("كروت QR للطباعة","Printable QR cards")}</a>
-      </div>
-    </nav>
-    <main class="main" id="main"></main>
-  </div>`;
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; location.hash = S.tab; render(); });
-  document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); render(); };
-  document.getElementById("bTheme").onclick = () => { M.toggleTheme(); render(); };
-  ({ overview, orders, menu, tables, staff })[S.tab]?.();
+  if(!document.getElementById("main")){
+    document.getElementById("app").innerHTML = `
+    <header class="app-top"><div class="bar">
+      <button class="btn btn-sm icon-btn menu-toggle" id="bSide">${I("list")}</button>
+      <a class="brand" href="manager.html"><img src="assets/img/logo-light.png" alt="Milex"><span class="tag">${t("لوحة المدير","Manager")}</span></a>
+      <span class="spacer"></span><span id="liveBadge"></span>
+      ${M.installBtn()}
+      <button class="btn btn-sm icon-btn" id="bTheme"></button>
+      <button class="btn btn-sm" id="bLang">${I("globe")}<span class="hide-sm" id="langTxt"></span></button>
+      ${M.userPill(S.staff)}
+      <button class="btn btn-sm icon-btn" onclick="Milex.signOut()" title="${t("خروج","Sign out")}">${I("logout")}</button>
+    </div><div class="lime-bar"></div></header>
+    <div class="shell"><nav class="side" id="side"></nav><div class="mainwrap"><main class="main" id="main"></main><div class="frames" id="frames"></div></div></div>`;
+    document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); Object.values(S.frames).forEach(f=>f.remove()); S.frames = {}; document.getElementById("app").innerHTML = ""; render(); };
+    document.getElementById("bTheme").onclick = () => { M.toggleTheme(); document.getElementById("app").innerHTML = ""; S.frames = {}; render(); };
+    document.getElementById("bSide").onclick = () => document.getElementById("side").classList.toggle("open");
+  }
+  document.getElementById("liveBadge").innerHTML = M.liveBadge(S.live);
+  document.getElementById("bTheme").innerHTML = I(M.theme==="dark"?"sun":"moon");
+  document.getElementById("langTxt").textContent = t("EN","ع");
+  renderSide();
+  const screen = SCREENS.find(s => s[0] === S.tab);
+  document.getElementById("main").classList.toggle("hidden", !!screen);
+  document.getElementById("frames").classList.toggle("hidden", !screen);
+  if(screen) return showFrame(screen);
+  const view = ({ overview, reports, orders, menu, tables, staff })[S.tab] || overview; view();
 }
+function renderSide(){
+  const side = document.getElementById("side"); if(!side) return;
+  side.innerHTML = `
+    <div class="nav">${NAV.map(([k,ic,l])=>`<button class="${S.tab===k?"on":""}" data-tab="${k}">${I(ic)} ${t(...l)}</button>`).join("")}
+      <div class="sep">${t("الشاشات","SCREENS")}</div>
+      ${SCREENS.map(([k,ic,l])=>`<button class="${S.tab===k?"on":""}" data-tab="${k}">${I(ic)} ${t(...l)}${k==="s-kitchen"&&kitchenWaiting()?`<b class="nbadge">${M.num(kitchenWaiting())}</b>`:""}</button>`).join("")}</div>`;
+  side.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; history.replaceState(null,"","#"+S.tab); side.classList.remove("open"); render(); });
+}
+const kitchenWaiting = () => S.today.filter(o => ["new","preparing"].includes(o.status)).length;
 const main = () => document.getElementById("main");
-const rangeSeg = () => `<div class="seg">${[["today",["اليوم","Today"]],["7d",["٧ أيام","7 days"]],["30d",["٣٠ يوم","30 days"]],["month",["الشهر ده","This month"]],["year",["السنة","Year"]]]
-  .map(([k,l])=>`<button class="${S.range===k?"on":""}" data-range="${k}">${t(...l)}</button>`).join("")}</div>`;
-function bindRange(){ document.querySelectorAll("[data-range]").forEach(b => b.onclick = async () => { S.range = b.dataset.range; render(); await loadOrders(); render(); }); }
 
-/* ---------------- overview ---------------- */
+/* screens open inside the dashboard (kept alive so they keep updating and ringing) */
+function showFrame([key,,label,src]){
+  const box = document.getElementById("frames");
+  Object.entries(S.frames).forEach(([k,f]) => f.classList.toggle("hidden", k !== key));
+  let bar = document.getElementById("frameBar");
+  if(!bar){ box.insertAdjacentHTML("afterbegin", `<div class="framebar" id="frameBar"></div>`); bar = document.getElementById("frameBar"); }
+  const isMenu = key === "s-menu";
+  bar.innerHTML = `<b>${t(...label)}</b>
+    ${isMenu ? `<label class="row" style="gap:6px;font-weight:700">${t("عرض كترابيزة","View as table")}
+      <select class="input" id="menuTable" style="width:auto;padding:6px 10px"><option value="">${t("تصفّح بس","Browse only")}</option>${Array.from({length:M.tables},(_,i)=>`<option value="${i+1}" ${S.menuTable==i+1?"selected":""}>${M.num(i+1)}</option>`).join("")}</select></label>` : ""}
+    <span class="spacer"></span>
+    <button class="btn btn-sm" id="fReload">${I("refresh")} ${t("تحديث","Reload")}</button>
+    <a class="btn btn-sm" href="${src.replace("?embed=1","").replace("&embed=1","")}" target="_blank">${I("link")} ${t("فتح في نافذة لوحدها","Open on its own")}</a>`;
+  if(!S.frames[key]){ const f = document.createElement("iframe"); f.className = "screen-frame"; f.src = src + (isMenu && S.menuTable ? `&table=${S.menuTable}` : ""); f.title = t(...label); box.appendChild(f); S.frames[key] = f; }
+  S.frames[key].classList.remove("hidden");
+  document.getElementById("fReload").onclick = () => { S.frames[key].src = S.frames[key].src; };
+  const mt = document.getElementById("menuTable");
+  if(mt) mt.onchange = () => { S.menuTable = +mt.value || null; S.frames[key].src = src + (S.menuTable ? `&table=${S.menuTable}` : ""); };
+}
+
+const RANGES = [["today",["اليوم","Today"]],["yesterday",["امبارح","Yesterday"]],["7d",["٧ أيام","7 days"]],["30d",["٣٠ يوم","30 days"]],["month",["الشهر ده","This month"]],["lastmonth",["الشهر اللي فات","Last month"]],["year",["السنة","Year"]],["custom",["فترة مخصّصة","Custom"]]];
+const rangeSeg = (short) => `<div class="seg wrap">${RANGES.filter(r=>!short||["today","7d","30d","month","year"].includes(r[0])).map(([k,l])=>`<button class="${S.range===k?"on":""}" data-range="${k}">${t(...l)}</button>`).join("")}</div>
+  ${S.range==="custom" ? `<div class="row custom-range"><input type="date" class="input" id="cFrom" value="${S.cfrom}"><span>${t("لحد","to")}</span><input type="date" class="input" id="cTo" value="${S.cto}"><button class="btn btn-sm btn-primary" id="cApply">${I("check")}</button></div>` : ""}`;
+function bindRange(){
+  document.querySelectorAll("[data-range]").forEach(b => b.onclick = async () => { S.range = b.dataset.range;
+    if(S.range==="custom" && !S.cfrom){ const [a,bb] = rangeBounds("7d"); S.cfrom = isoDay(a); S.cto = isoDay(addDays(bb,-1)); }
+    render(); await loadOrders(); render(); });
+  const ap = document.getElementById("cApply"); if(ap) ap.onclick = async () => { S.cfrom = document.getElementById("cFrom").value; S.cto = document.getElementById("cTo").value; await loadOrders(); render(); };
+}
+function chartBase(){ const dark = M.theme === "dark"; Chart.defaults.font.family = "Cairo"; Chart.defaults.color = dark ? "#8C9BBB" : "#66758F";
+  return { dark, grid: dark ? "#1B2B52" : "#EEF1F7", navy: dark ? "#3F7FE0" : "#04327F", blue: dark ? "#9CC0FF" : "#1D66C9" }; }
+const scaleX = () => ({ grid:{display:false}, reverse:M.lang==="ar" });
+const scaleY = g => ({ grid:{color:g}, beginAtZero:true, position:M.lang==="ar"?"right":"left" });
+
+/* ---------------- today (overview) ---------------- */
 function overview(){
-  const o = S.orders, p = S.prev, rev = revenue(o), prevRev = revenue(p), cnt = valid(o).length, paidCnt = o.filter(x=>x.payment_status==="paid").length;
-  const avg = paidCnt ? rev/paidCnt : 0, prep = avgPrep(o), unpaid = valid(o).filter(x=>x.payment_status!=="paid").reduce((a,x)=>a+Number(x.total),0);
-  const top = topItems(o), maxQ = Math.max(1,...top.map(x=>x.qty)), tt = topTables(o), maxT = Math.max(1,...tt.map(x=>x[1]));
+  const o = S.today, y = S.yesterday, nowH = new Date().getHours();
+  const ySoFar = y.filter(x => new Date(x.created_at).getHours() <= nowH);
+  const rev = revenue(o), cnt = valid(o).length, pc = paid(o).length, prep = avg(prepMinutes(o));
+  const inKitchen = o.filter(x=>["new","preparing"].includes(x.status)), ready = o.filter(x=>x.status==="ready");
+  const late = inKitchen.filter(x=>M.minutesSince(x.created_at) >= C.LATE_MINUTES);
+  const unpaid = valid(o).filter(x=>x.payment_status!=="paid"), unpaidSum = sum(unpaid, x=>Number(x.total));
+  const calls = S.openSessions.filter(s=>s.bill_requested_at || s.waiter_called_at);
+  const active = o.filter(x=>["new","preparing","ready"].includes(x.status)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const top = itemsReport(o).sort((a,b)=>b.qty-a.qty).slice(0,5), maxQ = Math.max(1,...top.map(x=>x.qty));
   main().innerHTML = `
-    <div class="ph"><div><h1>${t(`أهلاً ${M.esc(S.staff.name||"")} 👋`,`Welcome back ${M.esc(S.staff.name||"")} 👋`)}</h1><p>${t("ملخص أداء المطعم","How the restaurant is doing")}</p></div>
-      <span class="spacer"></span>${rangeSeg()}<button class="btn btn-sm" id="bCsv">${I("download")} CSV</button></div>
+    <div class="ph"><div><h1>${t(`صباح الخير يا ${M.esc(S.staff.name||"")} 👋`,`Hello ${M.esc(S.staff.name||"")} 👋`)}</h1>
+      <p>${new Date().toLocaleDateString(M.locale(),{weekday:"long",day:"numeric",month:"long"})} · ${t("ده اللي بيحصل في المطعم النهارده","Here's what's happening today")}</p></div>
+      <span class="spacer"></span><button class="btn" data-go="reports">${I("note")} ${t("كل التقارير","All reports")}</button></div>
     <div class="kgrid">
-      <div class="k hero"><small>${I("wallet")} ${t("الإيراد المحصّل","Revenue collected")}</small><b class="num">${M.money(rev)}</b>${delta(rev,prevRev)}</div>
-      <div class="k"><small>${I("receipt")} ${t("عدد الطلبات","Orders")}</small><b class="num">${M.num(cnt)}</b>${delta(cnt,valid(p).length)}${unpaid?`<div class="delta down">${t("غير محصّل:","Uncollected:")} ${M.money(unpaid)}</div>`:""}</div>
-      <div class="k"><small>${I("cart")} ${t("متوسط الفاتورة","Average ticket")}</small><b class="num">${M.money(avg)}</b></div>
-      <div class="k"><small>${I("clock")} ${t("متوسط وقت التحضير","Avg prep time")}</small><b class="num">${prep==null?"—":M.num(prep.toFixed(1))+" "+t("دقيقة","min")}</b></div>
+      <div class="k hero"><small>${I("wallet")} ${t("إيراد النهارده","Revenue today")}</small><b class="num">${M.money(rev)}</b>${delta(rev, revenue(ySoFar), t("عن امبارح لنفس الساعة","vs yesterday so far"))}</div>
+      <div class="k"><small>${I("receipt")} ${t("طلبات النهارده","Orders today")}</small><b class="num">${M.num(cnt)}</b>${delta(cnt, valid(ySoFar).length, t("عن امبارح لنفس الساعة","vs yesterday so far"))}</div>
+      <div class="k"><small>${I("cart")} ${t("متوسط الفاتورة","Average ticket")}</small><b class="num">${M.money(pc?rev/pc:0)}</b></div>
+      <div class="k"><small>${I("clock")} ${t("متوسط التحضير","Avg prep time")}</small><b class="num">${prep==null?"—":M.num(prep.toFixed(1))+" "+t("دقيقة","min")}</b></div>
+    </div>
+    <div class="mini-k">
+      <button class="mk" data-go="s-kitchen"><span class="ic ic-blue">${I("flame")}</span><b class="num">${M.num(inKitchen.length)}</b><small>${t("في المطبخ","In the kitchen")}</small></button>
+      <button class="mk" data-go="s-kitchen"><span class="ic ic-lime">${I("check")}</span><b class="num">${M.num(ready.length)}</b><small>${t("جاهز للتقديم","Ready to serve")}</small></button>
+      <button class="mk ${late.length?"bad":""}" data-go="s-kitchen"><span class="ic ic-red">${I("alert")}</span><b class="num">${M.num(late.length)}</b><small>${t("متأخر","Late")}</small></button>
+      <button class="mk" data-go="s-cashier"><span class="ic ic-blue">${I("table")}</span><b class="num">${M.num(S.openSessions.length)} / ${M.num(M.tables)}</b><small>${t("ترابيزات شغالة","Tables in use")}</small></button>
+      <button class="mk ${calls.length?"warn":""}" data-go="s-cashier"><span class="ic ic-amber">${I("hand")}</span><b class="num">${M.num(calls.length)}</b><small>${t("بتنادي / عايزة الحساب","Calling / want bill")}</small></button>
+      <button class="mk" data-go="s-cashier"><span class="ic ic-red">${I("cash")}</span><b class="num">${M.money(unpaidSum)}</b><small>${t("لسه ما اتحصّلش","Not collected yet")}</small></button>
     </div>
     <div class="cgrid">
-      <div class="panel s8"><h3>${I("chart",18)} ${S.range==="today"?t("الإيراد بالساعة","Revenue by hour"):t("الإيراد اليومي","Daily revenue")}</h3><div class="chart"><canvas id="cRev"></canvas></div></div>
+      <div class="panel s7"><h3>${I("flame",18)} ${t("الطلبات الحالية","Live orders")}<small>${M.num(active.length)}</small></h3>
+        ${active.length ? `<div class="live-list">${active.map(x=>`<div class="lo"><span class="tno num">${M.pad(x.table_number)}</span>
+          <div class="lo-b"><b>#${x.id}</b> <span class="muted">· ${M.ago(x.created_at)}</span><div class="muted lo-items">${x.order_items.map(i=>`${M.num(i.quantity)}× ${M.esc(M.itemName(i))}`).join("، ")}</div></div>
+          ${M.statusBadge(x.status)}</div>`).join("")}</div>` : `<div class="empty">${I("check")}<div>${t("مفيش طلبات شغالة دلوقتي","No active orders right now")}</div></div>`}</div>
+      <div class="panel s5"><h3>${I("wallet",18)} ${t("طرق الدفع النهارده","Payments today")}</h3><div class="chart" style="height:230px"><canvas id="cPay"></canvas></div></div>
+      <div class="panel s7"><h3>${I("chart",18)} ${t("الإيراد بالساعة","Revenue by hour")}</h3><div class="chart" style="height:240px"><canvas id="cHour"></canvas></div></div>
+      <div class="panel s5"><h3>${I("star",18)} ${t("الأكثر طلباً النهارده","Top items today")}</h3>
+        <div class="rank">${top.length?top.map((x,i)=>`<div class="r"><span class="no">${M.num(i+1)}</span><div>${M.esc(M.itemName(x))}<i><span style="width:${x.qty/maxQ*100}%"></span></i></div><span style="text-align:end"><b class="num">${M.num(x.qty)}</b> <small class="muted">${t("مرة","sold")}</small></span></div>`).join(""):`<div class="empty">${t("لسه مفيش طلبات النهارده","No orders yet today")}</div>`}</div></div>
+    </div>`;
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.tab = b.dataset.go; history.replaceState(null,"","#"+S.tab); render(); });
+  const cb = chartBase(), h = hoursReport(o), pm = methodsReport(o);
+  const hrs = h.filter((x,i)=> i>=8 || x.orders);
+  S.charts.hour = new Chart(document.getElementById("cHour"), { type:"bar", data:{ labels:hrs.map(x=>`${M.pad(x.hour)}:00`), datasets:[{ data:hrs.map(x=>x.rev), backgroundColor:hrs.map(x=>x.hour===nowH?"#B3DD0B":cb.navy), borderRadius:6, maxBarThickness:28 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>M.money(c.raw) } } }, scales:{ x:scaleX(), y:scaleY(cb.grid) } } });
+  S.charts.pay = doughnut("cPay", pm, cb);
+}
+function doughnut(id, pm, cb){
+  return new Chart(document.getElementById(id), { type:"doughnut", data:{ labels:pm.map(x=>M.methodLabel(x.method)), datasets:[{ data:pm.map(x=>x.total), backgroundColor:["#B3DD0B",cb.navy,cb.blue], borderWidth:0 }] },
+    options:{ maintainAspectRatio:false, cutout:"66%", plugins:{ legend:{ position:"bottom", labels:{ usePointStyle:true, padding:14 } }, tooltip:{ callbacks:{ label:c=>`${c.label}: ${M.money(c.raw)}` } } } } });
+}
+
+/* ---------------- reports ---------------- */
+function reports(){
+  const o = S.orders, p = S.prev, [a, b] = rangeBounds(S.range);
+  const rev = revenue(o), cnt = valid(o).length, pc = paid(o).length, canc = o.filter(x=>x.status==="cancelled");
+  const unpaid = valid(o).filter(x=>x.payment_status!=="paid"), items = sum(valid(o), x=>sum(x.order_items, i=>i.quantity));
+  const prep = avg(prepMinutes(o)), d = daily(o, a, b), it = itemsReport(o), ct = catsReport(o), tb = tablesReport(o), hr = hoursReport(o), pm = methodsReport(o), wd = weekdayReport(o);
+  const label = `${a.toLocaleDateString(M.locale(),{day:"numeric",month:"short",year:"numeric"})} — ${addDays(b,-1).toLocaleDateString(M.locale(),{day:"numeric",month:"short",year:"numeric"})}`;
+  const tbl = (id, title, icon, head, rows) => `<div class="panel s12 rep"><h3>${I(icon,18)} ${title}<span class="spacer"></span><button class="btn btn-sm no-print" data-csv="${id}">${I("download")} CSV</button></h3>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="num">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">${t("مفيش بيانات في الفترة دي","No data in this period")}</div>`}</div>`;
+  const pct = v => `<span class="bar-cell"><i style="width:${Math.min(100,v)}%"></i><span>${M.num(v.toFixed(1))}%</span></span>`;
+  main().innerHTML = `
+    <div class="ph"><div><h1>${t("التقارير","Reports")}</h1><p>${label}</p></div><span class="spacer"></span>
+      <button class="btn no-print" id="bPrint">${I("print")} ${t("طباعة / PDF","Print / PDF")}</button>
+      <button class="btn btn-accent no-print" id="bXlsx">${I("download")} ${t("تنزيل Excel (كل التقارير)","Download Excel (all reports)")}</button></div>
+    <div class="no-print" style="margin-bottom:16px">${rangeSeg()}</div>
+    <div class="kgrid">
+      <div class="k hero"><small>${I("wallet")} ${t("الإيراد المحصّل","Revenue collected")}</small><b class="num">${M.money(rev)}</b>${delta(rev, revenue(p))}</div>
+      <div class="k"><small>${I("receipt")} ${t("عدد الطلبات","Orders")}</small><b class="num">${M.num(cnt)}</b>${delta(cnt, valid(p).length)}</div>
+      <div class="k"><small>${I("cart")} ${t("متوسط الفاتورة","Average ticket")}</small><b class="num">${M.money(pc?rev/pc:0)}</b></div>
+      <div class="k"><small>${I("utensils")} ${t("أصناف اتباعت","Items sold")}</small><b class="num">${M.num(items)}</b></div>
+      <div class="k"><small>${I("clock")} ${t("متوسط التحضير","Avg prep time")}</small><b class="num">${prep==null?"—":M.num(prep.toFixed(1))+" "+t("دقيقة","min")}</b></div>
+      <div class="k"><small>${I("x")} ${t("طلبات ملغية","Cancelled")}</small><b class="num">${M.num(canc.length)}</b><div class="delta down">${M.money(sum(canc,x=>Number(x.total)))}</div></div>
+      <div class="k"><small>${I("cash")} ${t("غير محصّل","Not collected")}</small><b class="num" style="color:var(--red-500)">${M.money(sum(unpaid,x=>Number(x.total)))}</b><div class="delta">${M.num(unpaid.length)} ${t("طلب","orders")}</div></div>
+      <div class="k"><small>${I("table")} ${t("ترابيزات خدمت","Tables served")}</small><b class="num">${M.num(tb.length)}</b></div>
+    </div>
+    <div class="cgrid">
+      <div class="panel s8"><h3>${I("chart",18)} ${b-a<=864e5?t("الإيراد بالساعة","Revenue by hour"):t("الإيراد اليومي","Daily revenue")}</h3><div class="chart"><canvas id="cRev"></canvas></div></div>
       <div class="panel s4"><h3>${I("wallet",18)} ${t("طرق الدفع","Payment methods")}</h3><div class="chart"><canvas id="cPay"></canvas></div></div>
-      <div class="panel s6"><h3>${I("star",18)} ${t("الأكثر مبيعاً","Best sellers")}</h3>
-        <div class="rank">${top.length?top.map((x,i)=>`<div class="r"><span class="no">${M.num(i+1)}</span><div>${M.esc(M.itemName(x))}<i><span style="width:${x.qty/maxQ*100}%"></span></i></div><span style="text-align:end;line-height:1.3"><b class="num">${M.num(x.qty)}</b> <small class="muted">${t("مرة","sold")}</small><small class="muted num" style="display:block;font-size:12px">${M.money(x.rev)}</small></span></div>`).join(""):`<div class="empty">${t("مفيش بيانات","No data yet")}</div>`}</div></div>
       <div class="panel s6"><h3>${I("clock",18)} ${t("أوقات الذروة","Peak hours")}</h3><div class="chart" style="height:230px"><canvas id="cHours"></canvas></div></div>
-      <div class="panel s6"><h3>${I("table",18)} ${t("أعلى الترابيزات إيراداً","Top tables")}</h3>
-        <div class="rank">${tt.length?tt.map(([n,v],i)=>`<div class="r"><span class="no">${M.num(n)}</span><div>${t("ترابيزة","Table")} ${M.num(n)}<i><span style="width:${v/maxT*100}%"></span></i></div><span class="num">${M.money(v)}</span></div>`).join(""):`<div class="empty">${t("مفيش بيانات","No data yet")}</div>`}</div></div>
-      <div class="panel s6"><h3>${I("flame",18)} ${t("حالة الطلبات","Order status")}</h3>
-        <div class="kgrid" style="grid-template-columns:repeat(3,1fr);margin:0">
-          ${["new","preparing","ready","served","cancelled"].map(s=>`<div class="k" style="padding:12px 14px"><small>${M.statusLabel(s)}</small><b class="num" style="font-size:22px">${M.num(o.filter(x=>(x.status==="paid"?"served":x.status)===s).length)}</b></div>`).join("")}
-          <div class="k" style="padding:12px 14px"><small>${t("لم يُحصّل","Unpaid")}</small><b class="num" style="font-size:22px;color:var(--red-500)">${M.num(valid(o).filter(x=>x.payment_status!=="paid").length)}</b></div>
-        </div></div>
+      <div class="panel s6"><h3>${I("chart",18)} ${t("أيام الأسبوع","Days of the week")}</h3><div class="chart" style="height:230px"><canvas id="cWeek"></canvas></div></div>
+      ${tbl("daily", b-a<=864e5?t("تقرير الساعات","Hourly report"):t("التقرير اليومي","Daily report"), "chart",
+        [t("اليوم","Day"),t("الطلبات","Orders"),t("الإيراد","Revenue"),t("كاش","Cash"),t("كارت","Card"),t("محفظة","Wallet"),t("ملغي","Cancelled")],
+        d.filter(x=>x.orders||x.cancelled||b-a>864e5).map(x=>[x.label, M.num(x.orders), `<b>${M.money(x.rev)}</b>`, M.money(x.cash), M.money(x.card), M.money(x.wallet), M.num(x.cancelled)]))}
+      ${tbl("items", t("تقرير الأصناف","Items report"), "utensils",
+        [t("الصنف","Item"),t("القسم","Category"),t("الكمية","Qty"),t("الإيراد","Revenue"),t("النسبة","Share")],
+        it.map(x=>[M.esc(M.itemName(x)), M.esc(catName(x.cat)), M.num(x.qty), `<b>${M.money(x.rev)}</b>`, pct(x.share)]))}
+      ${tbl("cats", t("تقرير الأقسام","Categories report"), "list",
+        [t("القسم","Category"),t("الكمية","Qty"),t("الإيراد","Revenue"),t("النسبة","Share")],
+        ct.map(x=>[M.esc(catName(x.cat)), M.num(x.qty), `<b>${M.money(x.rev)}</b>`, pct(x.share)]))}
+      ${tbl("tables", t("تقرير الترابيزات","Tables report"), "table",
+        [t("الترابيزة","Table"),t("الطلبات","Orders"),t("الإيراد","Revenue"),t("متوسط الطلب","Avg order")],
+        tb.map(x=>[M.num(x.table), M.num(x.orders), `<b>${M.money(x.rev)}</b>`, M.money(x.avg)]))}
+      ${tbl("payments", t("تقرير طرق الدفع","Payments report"), "wallet",
+        [t("طريقة الدفع","Method"),t("عدد العمليات","Payments"),t("الإجمالي","Total"),t("النسبة","Share")],
+        pm.map(x=>[M.methodLabel(x.method), M.num(x.count), `<b>${M.money(x.total)}</b>`, pct(x.share)]))}
     </div>`;
   bindRange();
-  document.getElementById("bCsv").onclick = exportCsv;
-  const dark = M.theme === "dark", grid = dark ? "#1B2B52" : "#EEF1F7", tick = dark ? "#8C9BBB" : "#66758F";
-  Chart.defaults.font.family = "Cairo"; Chart.defaults.color = tick;
-  const d = byDay(o);
-  S.charts.rev = new Chart(document.getElementById("cRev"), { type:"bar", data:{ labels:d.map(x=>x.label), datasets:[{ data:d.map(x=>x.v), backgroundColor:d.map((x,i)=>i===d.length-1?"#B3DD0B":(dark?"#1D66C9":"#04327F")), borderRadius:8, maxBarThickness:38 }] },
-    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>M.money(c.raw) } } }, scales:{ x:{ grid:{display:false}, reverse:M.lang==="ar" }, y:{ grid:{color:grid}, beginAtZero:true, position:M.lang==="ar"?"right":"left" } } } });
-  const pm = methods(o);
-  S.charts.pay = new Chart(document.getElementById("cPay"), { type:"doughnut", data:{ labels:[t("كاش","Cash"),t("كارت","Card"),t("محفظة","Wallet")], datasets:[{ data:[pm.cash,pm.card,pm.wallet], backgroundColor:["#B3DD0B",dark?"#3F7FE0":"#04327F",dark?"#9CC0FF":"#1D66C9"], borderWidth:0 }] },
-    options:{ maintainAspectRatio:false, cutout:"66%", plugins:{ legend:{ position:"bottom", labels:{ usePointStyle:true, padding:16 } }, tooltip:{ callbacks:{ label:c=>`${c.label}: ${M.money(c.raw)}` } } } } });
-  const h = hours(o);
-  S.charts.hours = new Chart(document.getElementById("cHours"), { type:"line", data:{ labels:h.map((_,i)=>M.pad(i)), datasets:[{ data:h, borderColor:dark?"#C8EC32":"#04327F", backgroundColor:"rgba(179,221,11,.25)", fill:true, tension:.4, pointRadius:0, borderWidth:2.5 }] },
-    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ grid:{display:false}, reverse:M.lang==="ar" }, y:{ grid:{color:grid}, beginAtZero:true, ticks:{ precision:0 }, position:M.lang==="ar"?"right":"left" } } } });
+  const cb = chartBase();
+  S.charts.rev = new Chart(document.getElementById("cRev"), { type:"bar", data:{ labels:d.map(x=>x.label), datasets:[{ data:d.map(x=>x.rev), backgroundColor:d.map((x,i)=>i===d.length-1?"#B3DD0B":cb.navy), borderRadius:8, maxBarThickness:38 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>M.money(c.raw) } } }, scales:{ x:scaleX(), y:scaleY(cb.grid) } } });
+  S.charts.pay = doughnut("cPay", pm, cb);
+  S.charts.hours = new Chart(document.getElementById("cHours"), { type:"line", data:{ labels:hr.map(x=>M.pad(x.hour)), datasets:[{ data:hr.map(x=>x.orders), borderColor:cb.dark?"#C8EC32":"#04327F", backgroundColor:"rgba(179,221,11,.25)", fill:true, tension:.4, pointRadius:0, borderWidth:2.5 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:scaleX(), y:{ ...scaleY(cb.grid), ticks:{ precision:0 } } } } });
+  S.charts.week = new Chart(document.getElementById("cWeek"), { type:"bar", data:{ labels:wd.map(x=>t(...WEEKDAYS[x.day])), datasets:[{ data:wd.map(x=>x.rev), backgroundColor:cb.blue, borderRadius:8, maxBarThickness:34 }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>M.money(c.raw) } } }, scales:{ x:scaleX(), y:scaleY(cb.grid) } } });
+  document.getElementById("bPrint").onclick = () => window.print();
+  document.getElementById("bXlsx").onclick = exportXlsx;
+  document.querySelectorAll("[data-csv]").forEach(btn => btn.onclick = () => { const sh = sheets()[btn.dataset.csv]; downloadCsv(sh.rows, `milex-${btn.dataset.csv}`); });
 }
-function exportCsv(){
-  const rows = [["id","table","created_at","status","payment_status","payment_method","total","items"]].concat(
-    S.orders.map(o=>[o.id,o.table_number,o.created_at,o.status,o.payment_status,o.payment_method||"",o.total,o.order_items.map(i=>`${i.quantity}x ${i.name_en||i.name_ar}`).join(" | ")]));
-  const csv = "\ufeff" + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = `milex-orders-${S.range}-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+/* plain rows for exports (numbers stay numbers so Excel can add them up) */
+function sheets(){
+  const o = S.orders, [a, b] = rangeBounds(S.range), r2 = v => Math.round(v*100)/100;
+  const rev = revenue(o), pc = paid(o).length, canc = o.filter(x=>x.status==="cancelled"), unpaid = valid(o).filter(x=>x.payment_status!=="paid");
+  return {
+    summary:{ name:t("ملخص","Summary"), rows:[[t("البند","Metric"), t("القيمة","Value")],
+      [t("من","From"), isoDay(a)], [t("إلى","To"), isoDay(addDays(b,-1))],
+      [t("الإيراد المحصّل","Revenue collected"), r2(rev)], [t("عدد الطلبات","Orders"), valid(o).length], [t("طلبات مدفوعة","Paid orders"), pc],
+      [t("متوسط الفاتورة","Average ticket"), r2(pc?rev/pc:0)], [t("أصناف اتباعت","Items sold"), sum(valid(o), x=>sum(x.order_items,i=>i.quantity))],
+      [t("طلبات ملغية","Cancelled orders"), canc.length], [t("قيمة الملغي","Cancelled value"), r2(sum(canc,x=>Number(x.total)))],
+      [t("غير محصّل","Not collected"), r2(sum(unpaid,x=>Number(x.total)))], [t("متوسط التحضير (دقيقة)","Avg prep (min)"), r2(avg(prepMinutes(o))||0)]] },
+    daily:{ name:t("يومي","Daily"), rows:[[t("اليوم","Day"),t("الطلبات","Orders"),t("الإيراد","Revenue"),t("كاش","Cash"),t("كارت","Card"),t("محفظة","Wallet"),t("ملغي","Cancelled")]]
+      .concat(daily(o,a,b).map(x=>[x.date||x.label, x.orders, r2(x.rev), r2(x.cash), r2(x.card), r2(x.wallet), x.cancelled])) },
+    items:{ name:t("الأصناف","Items"), rows:[[t("الصنف","Item"),t("القسم","Category"),t("الكمية","Qty"),t("الإيراد","Revenue"),t("النسبة %","Share %")]]
+      .concat(itemsReport(o).map(x=>[M.itemName(x), catName(x.cat), x.qty, r2(x.rev), r2(x.share)])) },
+    cats:{ name:t("الأقسام","Categories"), rows:[[t("القسم","Category"),t("الكمية","Qty"),t("الإيراد","Revenue"),t("النسبة %","Share %")]]
+      .concat(catsReport(o).map(x=>[catName(x.cat), x.qty, r2(x.rev), r2(x.share)])) },
+    tables:{ name:t("الترابيزات","Tables"), rows:[[t("الترابيزة","Table"),t("الطلبات","Orders"),t("الإيراد","Revenue"),t("متوسط الطلب","Avg order")]]
+      .concat(tablesReport(o).map(x=>[x.table, x.orders, r2(x.rev), r2(x.avg)])) },
+    hours:{ name:t("الساعات","Hours"), rows:[[t("الساعة","Hour"),t("الطلبات","Orders"),t("الإيراد","Revenue")]].concat(hoursReport(o).map(x=>[`${M.pad(x.hour)}:00`, x.orders, r2(x.rev)])) },
+    payments:{ name:t("طرق الدفع","Payments"), rows:[[t("طريقة الدفع","Method"),t("العمليات","Payments"),t("الإجمالي","Total"),t("النسبة %","Share %")]]
+      .concat(methodsReport(o).map(x=>[M.methodLabel(x.method), x.count, r2(x.total), r2(x.share)])) },
+    orders:{ name:t("كل الطلبات","All orders"), rows:[["#",t("الترابيزة","Table"),t("التاريخ","Date"),t("الوقت","Time"),t("الحالة","Status"),t("الدفع","Payment"),t("طريقة الدفع","Method"),t("الإجمالي","Total"),t("الأصناف","Items"),t("ملاحظات","Note")]]
+      .concat(o.map(x=>[x.id, x.table_number, isoDay(new Date(x.created_at)), M.time(x.created_at), M.statusLabel(x.status), M.payLabel(x.payment_status), x.payment_status==="paid"?M.methodLabel(x.payment_method):"", r2(Number(x.total)),
+        x.order_items.map(i=>`${i.quantity}× ${M.itemName(i)}`).join(" | "), x.note||""])) }
+  };
+}
+function downloadCsv(rows, name){
+  const csv = "\ufeff" + rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const [x,y] = rangeBounds(S.range); a.download = `${name}-${isoDay(x)}_${isoDay(addDays(y,-1))}.csv`; a.click();
+}
+async function exportXlsx(){
+  const btn = document.getElementById("bXlsx"); btn.disabled = true;
+  try{
+    if(!window.XLSX) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const wb = XLSX.utils.book_new(); if(M.lang==="ar") wb.Workbook = { Views:[{ RTL:true }] };
+    Object.values(sheets()).forEach(sh => { const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+      ws["!cols"] = sh.rows[0].map((_,ci)=>({ wch: Math.min(60, Math.max(10, ...sh.rows.map(r=>String(r[ci]??"").length+2))) }));
+      XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0,31)); });
+    const [x,y] = rangeBounds(S.range); XLSX.writeFile(wb, `milex-reports-${isoDay(x)}_${isoDay(addDays(y,-1))}.xlsx`);
+    M.toast(t("اتنزّل ملف Excel ✅","Excel file downloaded ✅"));
+  }catch(e){ M.toast(t("مقدرناش نعمل ملف Excel. جرّب CSV.","Couldn't build the Excel file — try CSV."), true); }
+  btn.disabled = false;
 }
 
 /* ---------------- orders ---------------- */
@@ -264,30 +517,42 @@ function orders(){
     if(r.error) return M.toast(r.error.message, true); await loadOrders(); orders(); });
 }
 
-/* ---------------- menu ---------------- */
-const catName = k => { const c = S.cats.find(x=>x.key===k); return c ? (M.lang==="ar"?c.name_ar:c.name_en) : k; };
+
+
+/* ---------------- menu & categories ---------------- */
 function menu(){
+  const cats = S.cats.slice().sort((a,b)=>a.sort_order-b.sort_order), orphans = S.menu.filter(m=>!S.cats.some(c=>c.key===m.category));
   main().innerHTML = `
-    <div class="ph"><div><h1>${t("المنيو","Menu")}</h1><p>${M.num(S.menu.length)} ${t("صنف","items")} · ${M.num(S.menu.filter(m=>m.active).length)} ${t("ظاهر للزباين","visible to guests")}</p></div><span class="spacer"></span>
-      <button class="btn" id="bCats">${I("list")} ${t("الأقسام","Categories")}</button><button class="btn btn-accent" id="bAdd">${I("plus")} ${t("صنف جديد","New item")}</button></div>
-    ${S.cats.map(c=>{ const items = S.menu.filter(m=>m.category===c.key); if(!items.length) return "";
-      return `<div class="row" style="margin:18px 0 10px"><h3 style="margin:0;font-weight:900">${M.esc(M.lang==="ar"?c.name_ar:c.name_en)}</h3><span class="muted" style="font-weight:700">(${M.num(items.length)})</span></div>
-      <div class="mgrid">${items.map(m=>`<div class="mi ${m.active?"":"off"}"><div class="im"><img src="${M.esc(m.image_url||"assets/img/icon-512.png")}" alt="" loading="lazy">
-        <div class="flags">${m.featured?`<span class="badge" style="background:var(--lime-500);color:var(--lime-ink)">${I("star",12)} ${t("مميز","Featured")}</span>`:""}${!m.active?`<span class="badge b-cancelled">${t("مخفي","Hidden")}</span>`:""}</div></div>
-        <div class="bd"><h4>${M.esc(M.itemName(m))}</h4><div class="muted" style="font-size:13px">${M.esc(M.lang==="ar"?m.name_en:m.name_ar)}</div>
-        <div class="row2"><b class="num" style="color:var(--navy-700)">${M.money(m.price)}</b><span class="spacer"></span>
-          <label class="switch" title="${t("ظاهر","Visible")}"><input type="checkbox" data-act="${m.id}" ${m.active?"checked":""}><span></span></label>
-          <button class="btn btn-sm icon-btn" data-edit="${m.id}" style="width:36px;height:36px">${I("edit")}</button></div></div></div>`).join("")}</div>`; }).join("")}
-    ${S.menu.filter(m=>!S.cats.some(c=>c.key===m.category)).length ? `<div class="panel" style="margin-top:16px">${t("أصناف من غير قسم:","Items without a category:")} ${S.menu.filter(m=>!S.cats.some(c=>c.key===m.category)).map(m=>`<button class="btn btn-sm" data-edit="${m.id}">${M.esc(M.itemName(m))}</button>`).join(" ")}</div>` : ""}`;
+    <div class="ph"><div><h1>${t("المنيو","Menu")}</h1><p>${M.num(S.menu.length)} ${t("صنف","items")} · ${M.num(S.menu.filter(m=>m.active).length)} ${t("ظاهر للزباين","visible to guests")} · ${M.num(cats.length)} ${t("قسم","categories")}</p></div><span class="spacer"></span>
+      <button class="btn" id="bCats">${I("list")} ${t("إدارة الأقسام","Manage categories")}</button><button class="btn btn-accent" id="bAdd">${I("plus")} ${t("صنف جديد","New item")}</button></div>
+    <div class="catbar">${cats.map(c=>`<a class="chip ${c.active===false?"off":""}" href="#cat-${c.key}" data-jump="${c.key}">${M.esc(M.lang==="ar"?c.name_ar:c.name_en)} <small class="num">${M.num(S.menu.filter(m=>m.category===c.key).length)}</small>${c.active===false?` <span class="badge b-cancelled">${t("مخفي","Hidden")}</span>`:""}</a>`).join("")}
+      <button class="chip add-chip" id="bAddCat">${I("plus",15)} ${t("قسم جديد","New category")}</button></div>
+    ${cats.map(c=>{ const items = S.menu.filter(m=>m.category===c.key);
+      return `<section id="cat-${c.key}"><div class="row cat-head"><h3>${M.esc(M.lang==="ar"?c.name_ar:c.name_en)}</h3><span class="muted" style="font-weight:700">(${M.num(items.length)})</span>
+        ${c.active===false?`<span class="badge b-cancelled">${t("القسم مخفي عن الزباين","Hidden from guests")}</span>`:""}<span class="spacer"></span>
+        <button class="btn btn-sm" data-addin="${c.key}">${I("plus")} ${t("صنف في القسم ده","Add item here")}</button></div>
+      ${items.length ? `<div class="mgrid">${items.map(itemCard).join("")}</div>` : `<div class="empty small">${t("القسم ده فاضي","This category is empty")}</div>`}</section>`; }).join("")}
+    ${orphans.length ? `<div class="panel" style="margin-top:16px"><b>${t("أصناف من غير قسم:","Items without a category:")}</b><div class="mgrid" style="margin-top:10px">${orphans.map(itemCard).join("")}</div></div>` : ""}`;
   document.getElementById("bAdd").onclick = () => itemForm();
   document.getElementById("bCats").onclick = catsForm;
+  document.getElementById("bAddCat").onclick = () => catEdit();
+  document.querySelectorAll("[data-addin]").forEach(b => b.onclick = () => itemForm(null, b.dataset.addin));
+  document.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById("cat-"+a.dataset.jump)?.scrollIntoView({ behavior:"smooth", block:"start" }); });
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => itemForm(S.menu.find(m=>m.id===+b.dataset.edit)));
   document.querySelectorAll("[data-act]").forEach(c => c.onchange = async () => { const r = await M.sb.from("menu_items").update({ active:c.checked }).eq("id", +c.dataset.act);
     if(r.error) return M.toast(r.error.message, true); M.toast(c.checked?t("الصنف ظاهر في المنيو","Item is visible"):t("الصنف اتخفى من المنيو","Item hidden")); await loadMenu(); menu(); });
 }
+function itemCard(m){
+  return `<div class="mi ${m.active?"":"off"}"><div class="im"><img src="${M.esc(m.image_url||"assets/img/icon-512.png")}" alt="" loading="lazy">
+    <div class="flags">${m.featured?`<span class="badge" style="background:var(--lime-500);color:var(--lime-ink)">${I("star",12)} ${t("مميز","Featured")}</span>`:""}${!m.active?`<span class="badge b-cancelled">${t("مخفي","Hidden")}</span>`:""}</div></div>
+    <div class="bd"><h4>${M.esc(M.itemName(m))}</h4><div class="muted" style="font-size:13px">${M.esc(M.lang==="ar"?m.name_en:m.name_ar)}</div>
+    <div class="row2"><b class="num price-c">${M.money(m.price)}</b><span class="spacer"></span>
+      <label class="switch" title="${t("ظاهر","Visible")}"><input type="checkbox" data-act="${m.id}" ${m.active?"checked":""}><span></span></label>
+      <button class="btn btn-sm icon-btn" data-edit="${m.id}" style="width:36px;height:36px">${I("edit")}</button></div></div></div>`;
+}
 function modal(html){ const m = document.getElementById("modal"); m.innerHTML = html; M.open("modal"); m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>M.close("modal")); return m; }
-function itemForm(it){
-  const x = it || { name_ar:"", name_en:"", description_ar:"", description_en:"", category: S.cats[0]?.key || "mains", price:"", image_url:"", active:true, featured:false, sort_order: (S.menu.length+1) };
+function itemForm(it, cat){
+  const x = it || { name_ar:"", name_en:"", description_ar:"", description_en:"", category: cat || S.cats[0]?.key || "mains", price:"", image_url:"", active:true, featured:false, sort_order: (S.menu.length+1) };
   const m = modal(`
     <div class="sheet-head"><h3>${it?t("تعديل صنف","Edit item"):t("صنف جديد","New item")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
     <form class="sheet-body" id="fItem"><div class="form-grid">
@@ -327,77 +592,210 @@ function itemForm(it){
     if(r.error) return M.toast(t("مش هينفع يتحذف لأنه موجود في طلبات قديمة. اخفيه بدل كده.","It appears in past orders — hide it instead."), true);
     M.close("modal"); await loadMenu(); menu(); });
 }
+
 function catsForm(){
+  const cats = S.cats.slice().sort((a,b)=>a.sort_order-b.sort_order);
   const m = modal(`
-    <div class="sheet-head"><h3>${t("أقسام المنيو","Menu categories")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
-    <div class="sheet-body"><div class="stack">${S.cats.map(c=>`<div class="row" data-ck="${c.key}"><input class="input" value="${M.esc(c.name_ar)}" data-f="name_ar"><input class="input" dir="ltr" value="${M.esc(c.name_en)}" data-f="name_en">
-      <input class="input num" style="width:80px" type="number" value="${c.sort_order}" data-f="sort_order"><button class="btn btn-sm icon-btn" data-cdel="${c.key}" style="width:40px">${I("trash")}</button></div>`).join("")}
-      <div class="divider"></div><div class="row"><input class="input" id="nAr" placeholder="${t("قسم جديد (عربي)","New (Arabic)")}"><input class="input" id="nEn" dir="ltr" placeholder="${t("قسم جديد (إنجليزي)","New (English)")}"><button class="btn btn-accent" id="cAdd">${I("plus")}</button></div></div></div>
-    <div class="sheet-foot row"><span class="spacer"></span><button class="btn btn-primary" id="cSave">${I("check")} ${t("حفظ","Save")}</button></div>`);
-  m.querySelector("#cAdd").onclick = async () => { const ar = m.querySelector("#nAr").value.trim(), en = m.querySelector("#nEn").value.trim(); if(!ar||!en) return;
-    const key = en.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || ("cat-"+Date.now());
-    const r = await M.sb.from("menu_categories").insert({ key, name_ar:ar, name_en:en, sort_order:S.cats.length+1 }); if(r.error) return M.toast(r.error.message, true);
+    <div class="sheet-head"><h3>${t("إدارة الأقسام","Manage categories")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <div class="sheet-body"><p class="muted" style="margin:0 0 12px;font-size:13.5px">${t("رتّب الأقسام بالأسهم، واخفي أي قسم من غير ما تمسحه، أو امسحه وانقل أصنافه لقسم تاني.","Reorder with the arrows, hide a category without deleting it, or delete it and move its items.")}</p>
+      <div class="stack" style="gap:8px">${cats.map((c,i)=>{ const n = S.menu.filter(x=>x.category===c.key).length; return `<div class="cat-row ${c.active===false?"off":""}">
+        <div class="arrows"><button class="btn btn-sm icon-btn" data-up="${i}" ${i===0?"disabled":""}>▲</button><button class="btn btn-sm icon-btn" data-down="${i}" ${i===cats.length-1?"disabled":""}>▼</button></div>
+        <div class="cr-name"><b>${M.esc(c.name_ar)}</b><small class="muted" dir="ltr">${M.esc(c.name_en)} · ${M.num(n)} ${t("صنف","items")}</small></div>
+        <label class="switch" title="${t("ظاهر للزباين","Visible to guests")}"><input type="checkbox" data-cvis="${c.key}" ${c.active!==false?"checked":""}><span></span></label>
+        <button class="btn btn-sm icon-btn" data-cedit="${c.key}">${I("edit")}</button>
+        <button class="btn btn-sm icon-btn btn-danger" data-cdel="${c.key}">${I("trash")}</button></div>`; }).join("")}</div></div>
+    <div class="sheet-foot row"><button class="btn btn-accent" id="cNew">${I("plus")} ${t("قسم جديد","New category")}</button><span class="spacer"></span><button class="btn" data-x>${t("تمام","Done")}</button></div>`);
+  const swap = async (i, j) => { const a = cats[i], b = cats[j];
+    await Promise.all([M.sb.from("menu_categories").update({ sort_order: j+1 }).eq("key", a.key), M.sb.from("menu_categories").update({ sort_order: i+1 }).eq("key", b.key)]);
+    // keep every other row numbered too
+    await Promise.all(cats.map((c,k)=> k!==i && k!==j && c.sort_order !== k+1 ? M.sb.from("menu_categories").update({ sort_order:k+1 }).eq("key", c.key) : null).filter(Boolean));
     await loadMenu(); catsForm(); };
-  m.querySelectorAll("[data-cdel]").forEach(b => b.onclick = async () => { if(S.menu.some(x=>x.category===b.dataset.cdel)) return M.toast(t("القسم فيه أصناف. انقلها الأول.","Move its items first."), true);
-    await M.sb.from("menu_categories").delete().eq("key", b.dataset.cdel); await loadMenu(); catsForm(); });
-  m.querySelector("#cSave").onclick = async () => { for(const row of m.querySelectorAll("[data-ck]")){ const u = {}; row.querySelectorAll("[data-f]").forEach(i=>u[i.dataset.f]= i.type==="number"?Number(i.value):i.value);
-      await M.sb.from("menu_categories").update(u).eq("key", row.dataset.ck); } M.close("modal"); M.toast(t("اتحفظ ✅","Saved ✅")); await loadMenu(); menu(); };
+  m.querySelectorAll("[data-up]").forEach(b => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
+  m.querySelectorAll("[data-down]").forEach(b => b.onclick = () => swap(+b.dataset.down, +b.dataset.down + 1));
+  m.querySelectorAll("[data-cvis]").forEach(c => c.onchange = async () => { const r = await M.sb.from("menu_categories").update({ active:c.checked }).eq("key", c.dataset.cvis);
+    if(r.error) return M.toast(r.error.message, true); M.toast(c.checked?t("القسم ظاهر للزباين","Category visible"):t("القسم اتخفى عن الزباين","Category hidden")); await loadMenu(); catsForm(); });
+  m.querySelectorAll("[data-cedit]").forEach(b => b.onclick = () => catEdit(S.cats.find(c=>c.key===b.dataset.cedit)));
+  m.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => catDelete(S.cats.find(c=>c.key===b.dataset.cdel)));
+  m.querySelector("#cNew").onclick = () => catEdit();
+}
+function catEdit(c){
+  const m = modal(`
+    <div class="sheet-head"><h3>${c?t("تعديل قسم","Edit category"):t("قسم جديد","New category")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <form class="sheet-body stack" id="fCat">
+      <div class="field"><label>${t("الاسم بالعربي","Arabic name")}</label><input class="input" name="name_ar" required value="${M.esc(c?.name_ar||"")}"></div>
+      <div class="field"><label>${t("الاسم بالإنجليزي","English name")}</label><input class="input" name="name_en" required dir="ltr" value="${M.esc(c?.name_en||"")}"></div>
+      <div class="toggle-row"><span>${t("ظاهر للزباين","Visible to guests")}</span><label class="switch"><input type="checkbox" name="active" ${c?.active!==false?"checked":""}><span></span></label></div>
+    </form>
+    <div class="sheet-foot row"><button class="btn" id="cBack">${t("رجوع","Back")}</button><span class="spacer"></span><button class="btn btn-primary" id="cSave">${I("check")} ${t("حفظ","Save")}</button></div>`);
+  m.querySelector("#cBack").onclick = catsForm;
+  m.querySelector("#cSave").onclick = async () => {
+    const f = m.querySelector("#fCat"); if(!f.reportValidity()) return; const fd = new FormData(f);
+    const row = { name_ar: fd.get("name_ar").trim(), name_en: fd.get("name_en").trim(), active: !!fd.get("active") };
+    let r;
+    if(c) r = await M.sb.from("menu_categories").update(row).eq("key", c.key);
+    else { let key = row.name_en.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "cat"; if(S.cats.some(x=>x.key===key)) key += "-" + Date.now().toString(36).slice(-4);
+      r = await M.sb.from("menu_categories").insert({ key, ...row, sort_order: S.cats.length + 1 }); }
+    if(r.error) return M.toast(r.error.message, true);
+    M.toast(t("اتحفظ ✅","Saved ✅")); await loadMenu(); if(S.tab==="menu") menu(); catsForm();
+  };
+}
+function catDelete(c){
+  const items = S.menu.filter(x=>x.category===c.key), others = S.cats.filter(x=>x.key!==c.key);
+  const m = modal(`
+    <div class="sheet-head"><h3>${t("حذف قسم","Delete category")}: ${M.esc(M.lang==="ar"?c.name_ar:c.name_en)}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <div class="sheet-body stack">
+      ${items.length ? `<p style="margin:0">${t(`القسم ده فيه ${M.num(items.length)} صنف. اختار القسم اللي هيتنقلوا له:`,`This category has ${items.length} items. Move them to:`)}</p>
+        <select class="input" id="moveTo">${others.map(x=>`<option value="${x.key}">${M.esc(M.lang==="ar"?x.name_ar:x.name_en)}</option>`).join("")}</select>` : `<p style="margin:0">${t("القسم فاضي، ينفع يتمسح على طول.","The category is empty and can be deleted.")}</p>`}
+    </div>
+    <div class="sheet-foot row"><button class="btn" id="dBack">${t("رجوع","Back")}</button><span class="spacer"></span><button class="btn btn-danger" id="dGo" ${items.length && !others.length?"disabled":""}>${I("trash")} ${t("حذف القسم","Delete category")}</button></div>`);
+  m.querySelector("#dBack").onclick = catsForm;
+  m.querySelector("#dGo").onclick = async () => {
+    if(items.length){ const to = m.querySelector("#moveTo").value; const r = await M.sb.from("menu_items").update({ category: to }).eq("category", c.key); if(r.error) return M.toast(r.error.message, true); }
+    const r = await M.sb.from("menu_categories").delete().eq("key", c.key); if(r.error) return M.toast(r.error.message, true);
+    M.toast(t("القسم اتمسح","Category deleted")); await loadMenu(); if(S.tab==="menu") menu(); catsForm();
+  };
 }
 
 /* ---------------- tables & QR ---------------- */
-const tableUrl = n => `${C.SITE_URL}?table=${n}`;
 function tables(){
+  const busy = new Set(S.openSessions.map(s=>s.table_number));
   main().innerHTML = `
-    <div class="ph"><div><h1>${t("الترابيزات و QR","Tables & QR codes")}</h1><p>${t("كل ترابيزة ليها كود بيفتح المنيو على رقمها","Each table has a code that opens the menu on that table")}</p></div><span class="spacer"></span>
-      <a class="btn btn-accent" href="qr/" target="_blank">${I("print")} ${t("كروت جاهزة للطباعة","Print-ready cards")}</a></div>
-    <div class="qgrid">${Array.from({length:C.TABLES},(_,i)=>i+1).map(n=>`<div class="qc"><b style="font-size:17px">${t("ترابيزة","Table")} ${M.num(n)}</b><div class="qbox" id="q${n}"></div>
-      <div class="lnk">${M.esc(tableUrl(n))}</div><div class="acts"><button class="btn btn-sm" data-copy="${n}">${I("copy")}</button><a class="btn btn-sm" href="${M.esc(tableUrl(n))}" target="_blank">${I("eye")}</a>
-      <a class="btn btn-sm" href="qr/table-${M.pad(n)}.png" download>${I("download")}</a></div></div>`).join("")}</div>`;
-  for(let n=1;n<=C.TABLES;n++) new QRCode(document.getElementById("q"+n), { text: tableUrl(n), width:280, height:280, colorDark:"#061E48", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M });
-  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText(tableUrl(+b.dataset.copy)); M.toast(t("اتنسخ اللينك","Link copied")); }catch(e){} });
+    <div class="ph"><div><h1>${t("الترابيزات و QR","Tables & QR codes")}</h1><p>${t("كل ترابيزة ليها كود بيتعمل لوحده، وبيفتح المنيو على رقمها","Every table gets its own code automatically, opening the menu on that table")}</p></div><span class="spacer"></span>
+      <button class="btn btn-accent" data-go="s-qr">${I("print")} ${t("طباعة الكروت","Print cards")}</button></div>
+    <div class="panel tcount">
+      <div><b style="font-size:16px">${t("عدد الترابيزات","Number of tables")}</b><div class="muted" style="font-size:13.5px">${t("زوّد أو قلّل، والـ QR بيتعمل للترابيزات الجديدة لوحده.","Add or remove tables — new tables get their QR automatically.")}</div></div>
+      <span class="spacer"></span>
+      <div class="stepper big"><button id="tMinus" ${M.tables<=1?"disabled":""}>${I("minus")}</button><input class="num" id="tCount" type="number" min="1" max="500" value="${M.tables}"><button id="tPlus">${I("plus")}</button></div>
+      <button class="btn btn-primary" id="tSave">${I("check")} ${t("حفظ","Save")}</button>
+    </div>
+    <div class="qgrid">${Array.from({length:M.tables},(_,i)=>i+1).map(n=>`<div class="qc"><div class="row" style="justify-content:center;gap:8px"><b style="font-size:17px">${t("ترابيزة","Table")} ${M.num(n)}</b>
+      <span class="badge ${busy.has(n)?"b-preparing":"b-served"}">${busy.has(n)?t("شغالة","In use"):t("فاضية","Free")}</span></div><div class="qbox" id="q${n}"></div>
+      <div class="acts"><button class="btn btn-sm" data-dl="${n}" title="${t("تنزيل الكارت","Download card")}">${I("download")}</button>
+      <button class="btn btn-sm" data-dls="${n}" title="${t("تنزيل ستيكر مربع","Download square sticker")}">${I("grid")}</button>
+      <button class="btn btn-sm" data-copy="${n}" title="${t("نسخ اللينك","Copy link")}">${I("copy")}</button>
+      <a class="btn btn-sm" href="${M.esc(MilexCards.tableUrl(n))}" target="_blank" title="${t("فتح","Open")}">${I("eye")}</a></div></div>`).join("")}</div>`;
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.tab = b.dataset.go; history.replaceState(null,"","#"+S.tab); render(); });
+  // draw QR codes progressively so a long list stays smooth
+  let n = 1; (function next(){ const end = Math.min(M.tables, n + 9); for(; n <= end; n++){ const el = document.getElementById("q"+n); if(!el) return;
+    new QRCode(el, { text: MilexCards.tableUrl(n), width:240, height:240, colorDark:"#061E48", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M }); } if(n <= M.tables) requestAnimationFrame(next); })();
+  const inp = document.getElementById("tCount");
+  document.getElementById("tMinus").onclick = () => { inp.value = Math.max(1, +inp.value - 1); };
+  document.getElementById("tPlus").onclick = () => { inp.value = Math.min(500, +inp.value + 1); };
+  document.getElementById("tSave").onclick = async () => {
+    const v = Math.max(1, Math.min(500, Math.round(+inp.value || 1)));
+    const lost = [...busy].filter(x => x > v);
+    if(lost.length && !confirm(t(`ترابيزات ${lost.join("، ")} شغالة دلوقتي وهتتشال. متأكد؟`,`Tables ${lost.join(", ")} are in use and will be removed. Continue?`))) return;
+    const r = await M.sb.from("restaurant_settings").update({ tables_count: v, updated_at: new Date().toISOString() }).eq("id", 1);
+    if(r.error) return M.toast(r.error.message, true);
+    M.tables = v; M.toast(t(`بقى عندك ${M.num(v)} ترابيزة ✅`,`You now have ${v} tables ✅`));
+    if(S.frames["s-qr"]){ S.frames["s-qr"].remove(); delete S.frames["s-qr"]; }
+    tables();
+  };
+  document.querySelectorAll("[data-dl]").forEach(b => b.onclick = async () => { b.disabled = true; await MilexCards.download(+b.dataset.dl, "portrait"); b.disabled = false; });
+  document.querySelectorAll("[data-dls]").forEach(b => b.onclick = async () => { b.disabled = true; await MilexCards.download(+b.dataset.dls, "square"); b.disabled = false; });
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText(MilexCards.tableUrl(+b.dataset.copy)); M.toast(t("اتنسخ اللينك","Link copied")); }catch(e){} });
 }
 
 /* ---------------- staff ---------------- */
+const SCREEN_OF = { manager:"manager.html", cashier:"cashier.html", kitchen:"kitchen.html" };
+const screenUrl = role => new URL(SCREEN_OF[role], C.SITE_URL).href;
+function genPassword(){ const a = "abcdefghjkmnpqrstuvwxyz23456789", b = new Uint8Array(8); crypto.getRandomValues(b); return [...b].map(x=>a[x%a.length]).join(""); }
 function staff(){
   main().innerHTML = `
     <div class="ph"><div><h1>${t("الموظفين","Staff")}</h1><p>${t("كل موظف بيدخل بحسابه، وبيشوف الشاشة اللي تخص دوره بس","Each person signs in with their own account and only sees their screen")}</p></div><span class="spacer"></span>
+      <button class="btn" id="bMine">${I("lock")} ${t("غيّر كلمة المرور بتاعتي","Change my password")}</button>
       <button class="btn btn-accent" id="bNew">${I("plus")} ${t("موظف جديد","Add staff")}</button></div>
-    <div class="panel tbl-wrap" style="padding:6px"><table class="tbl"><thead><tr><th>${t("الاسم","Name")}</th><th>${t("الإيميل","Email")}</th><th>${t("الدور","Role")}</th><th>${t("من","Since")}</th><th></th></tr></thead>
-      <tbody>${S.team.map(p=>`<tr><td><div class="row">${M.userPill(p).replace('class="hide-sm"',"")}</div></td><td dir="ltr" style="text-align:start">${M.esc(p.email)}</td>
-        <td>${p.user_id===S.staff.user_id?`<span class="badge b-ready">${M.roleLabel(p.role)}</span>`:`<select class="input" style="padding:6px 10px;width:auto" data-role="${p.user_id}">${["manager","cashier","kitchen"].map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${M.roleLabel(r)}</option>`).join("")}</select>`}</td>
-        <td class="num">${M.date(p.created_at)}</td>
-        <td>${p.user_id!==S.staff.user_id?`<button class="btn btn-sm btn-danger" data-rm="${p.user_id}">${I("trash")}</button>`:`<span class="muted" style="font-size:12px">${t("ده انت","You")}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="staff-grid">${S.team.map(p=>`<div class="sc">
+      <div class="row">${M.userPill(p).replace('class="hide-sm"',"")}<span class="spacer"></span><span class="badge ${p.role==="manager"?"b-ready":p.role==="cashier"?"b-new":"b-preparing"}">${M.roleLabel(p.role)}</span></div>
+      <div class="sc-mail" dir="ltr">${M.esc(p.email)}</div>
+      <div class="muted" style="font-size:12.5px">${t("من","Since")} ${M.date(p.created_at)} · ${t("بيدخل على","Opens")} ${M.esc(SCREEN_OF[p.role])}</div>
+      ${p.user_id===S.staff.user_id ? `<div class="muted" style="font-size:12.5px;font-weight:800">${t("ده حسابك","This is you")}</div>` : `<div class="row sc-acts">
+        <select class="input" data-role="${p.user_id}">${["manager","cashier","kitchen"].map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${M.roleLabel(r)}</option>`).join("")}</select>
+        <button class="btn btn-sm" data-reset="${p.user_id}" title="${t("كلمة مرور جديدة","New password")}">${I("lock")}</button>
+        <button class="btn btn-sm btn-danger" data-rm="${p.user_id}">${I("trash")}</button></div>`}
+    </div>`).join("")}</div>`;
   document.getElementById("bNew").onclick = staffForm;
+  document.getElementById("bMine").onclick = myPassword;
   document.querySelectorAll("[data-role]").forEach(s => s.onchange = async () => { const r = await M.sb.from("staff").update({ role:s.value }).eq("user_id", s.dataset.role);
-    if(r.error) return M.toast(r.error.message, true); M.toast(t("اتغيّر الدور","Role updated")); await loadTeam(); });
-  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { if(!confirm(t("حذف حساب الموظف ده؟","Remove this staff account?"))) return;
+    if(r.error) return M.toast(r.error.message, true); M.toast(t("اتغيّر الدور","Role updated")); await loadTeam(); staff(); });
+  document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => resetForm(S.team.find(p=>p.user_id===b.dataset.reset)));
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { if(!confirm(t("حذف حساب الموظف ده نهائياً؟","Delete this staff account permanently?"))) return;
     const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"delete", user_id:b.dataset.rm } });
-    if(error || !data?.success){ const r = await M.sb.from("staff").delete().eq("user_id", b.dataset.rm); if(r.error) return M.toast(r.error.message, true); }
-    M.toast(t("اتشال","Removed")); await loadTeam(); staff(); });
+    if(error || !data?.success) return M.toast(data?.error || t("مقدرناش نحذف الحساب","Couldn't delete the account"), true);
+    M.toast(t("الحساب اتمسح","Account deleted")); await loadTeam(); staff(); });
+}
+function credentials(p, password, title){
+  const text = `${t("الاسم","Name")}: ${p.name}\n${t("الدور","Role")}: ${M.roleLabel(p.role)}\n${t("الإيميل","Email")}: ${p.email}\n${t("كلمة المرور","Password")}: ${password}\n${t("الشاشة","Screen")}: ${screenUrl(p.role)}`;
+  const m = modal(`
+    <div class="sheet-head"><h3>${title}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <div class="sheet-body"><div class="cred" id="credCard">
+      <img src="assets/img/logo.png" alt="Milex">
+      <div class="cr"><span>${t("الاسم","Name")}</span><b>${M.esc(p.name)}</b></div>
+      <div class="cr"><span>${t("الدور","Role")}</span><b>${M.roleLabel(p.role)}</b></div>
+      <div class="cr"><span>${t("الإيميل","Email")}</span><b dir="ltr">${M.esc(p.email)}</b></div>
+      <div class="cr"><span>${t("كلمة المرور","Password")}</span><b dir="ltr" class="kbd">${M.esc(password)}</b></div>
+      <div class="cr"><span>${t("الشاشة","Screen")}</span><b dir="ltr" style="font-size:13px">${M.esc(screenUrl(p.role))}</b></div>
+    </div>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">${t("احفظ البيانات دي أو اطبعها دلوقتي. كلمة المرور مش بتتخزن ظاهرة في أي مكان، ولو اتنست اعمل واحدة جديدة من زرار القفل.","Save or print these now. Passwords are never stored in readable form — if forgotten, set a new one with the lock button.")}</p></div>
+    <div class="sheet-foot row"><button class="btn" id="cCopy">${I("copy")} ${t("نسخ","Copy")}</button><button class="btn" id="cPrint">${I("print")} ${t("طباعة","Print")}</button><span class="spacer"></span><button class="btn btn-primary" data-x>${t("تمام","Done")}</button></div>`);
+  m.querySelector("#cCopy").onclick = async () => { try{ await navigator.clipboard.writeText(text); M.toast(t("اتنسخت البيانات","Copied")); }catch(e){} };
+  m.querySelector("#cPrint").onclick = () => { const w = window.open("", "_blank", "width=480,height=640");
+    w.document.write(`<html dir="${M.lang==="ar"?"rtl":"ltr"}"><head><title>Milex</title><style>body{font-family:Cairo,Tahoma,sans-serif;padding:24px}img{height:36px}td{padding:6px 10px;border-bottom:1px solid #ddd}td:first-child{color:#666}</style></head><body>
+      <img src="${new URL("assets/img/logo.png", location.href).href}"><h3>${title}</h3><table>${text.split("\n").map(l=>{ const i = l.indexOf(": "); return `<tr><td>${M.esc(l.slice(0,i))}</td><td dir="ltr"><b>${M.esc(l.slice(i+2))}</b></td></tr>`; }).join("")}</table>
+      <script>onload=()=>{print()}<\/script></body></html>`); w.document.close(); };
 }
 function staffForm(){
+  const pw = genPassword();
   const m = modal(`
     <div class="sheet-head"><h3>${t("موظف جديد","Add a staff member")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
     <form class="sheet-body stack" id="fStaff">
       <div class="field"><label>${t("الاسم","Name")}</label><input class="input" name="name" required></div>
-      <div class="field"><label>${t("الإيميل","Email")}</label><input class="input" name="email" type="email" dir="ltr" required></div>
-      <div class="field"><label>${t("كلمة المرور (٨ حروف على الأقل)","Password (min. 8 characters)")}</label><input class="input" name="password" type="text" dir="ltr" minlength="8" required></div>
-      <div class="field"><label>${t("الدور","Role")}</label><select class="input" name="role"><option value="cashier">${M.roleLabel("cashier")}</option><option value="kitchen">${M.roleLabel("kitchen")}</option><option value="manager">${M.roleLabel("manager")}</option></select></div>
-      <p class="muted" style="margin:0;font-size:13px">${t("ادّي الموظف الإيميل وكلمة المرور، ويقدر يغيّرها بعدين.","Share the email and password with the person.")}</p>
+      <div class="field"><label>${t("الإيميل (هيدخل بيه)","Email (used to sign in)")}</label><input class="input" name="email" type="email" dir="ltr" required></div>
+      <div class="field"><label>${t("كلمة المرور","Password")}</label><div class="row"><input class="input kbd" name="password" type="text" dir="ltr" minlength="6" required value="${pw}"><button type="button" class="btn" id="gen">${I("refresh")}</button></div></div>
+      <div class="field"><label>${t("الدور","Role")}</label><select class="input" name="role"><option value="kitchen">${M.roleLabel("kitchen")}</option><option value="cashier">${M.roleLabel("cashier")}</option><option value="manager">${M.roleLabel("manager")}</option></select></div>
     </form>
     <div class="sheet-foot row"><span class="spacer"></span><button class="btn" data-x>${t("إلغاء","Cancel")}</button><button class="btn btn-primary" id="bSaveS">${I("check")} ${t("إنشاء الحساب","Create account")}</button></div>`);
+  m.querySelector("#gen").onclick = () => { m.querySelector("[name=password]").value = genPassword(); };
   m.querySelector("#bSaveS").onclick = async () => {
     const f = m.querySelector("#fStaff"); if(!f.reportValidity()) return; const fd = Object.fromEntries(new FormData(f)), btn = m.querySelector("#bSaveS"); btn.disabled = true;
-    const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"create", ...fd, email: fd.email.trim().toLowerCase() } });
+    fd.email = fd.email.trim().toLowerCase();
+    const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"create", ...fd } });
     if(error || !data?.success){ btn.disabled = false; return M.toast(data?.error || t("مقدرناش ننشئ الحساب","Couldn't create the account"), true); }
-    M.close("modal"); M.toast(t("الحساب اتعمل ✅","Account created ✅")); await loadTeam(); staff();
+    await loadTeam(); staff(); credentials(fd, fd.password, t("الحساب اتعمل ✅","Account created ✅"));
   };
 }
+function resetForm(p){
+  const m = modal(`
+    <div class="sheet-head"><h3>${t("كلمة مرور جديدة لـ","New password for")} ${M.esc(p.name||p.email)}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <div class="sheet-body stack"><div class="field"><label>${t("كلمة المرور الجديدة","New password")}</label><div class="row"><input class="input kbd" id="np" dir="ltr" minlength="6" value="${genPassword()}"><button class="btn" id="gen">${I("refresh")}</button></div></div></div>
+    <div class="sheet-foot row"><span class="spacer"></span><button class="btn" data-x>${t("إلغاء","Cancel")}</button><button class="btn btn-primary" id="go">${I("check")} ${t("حفظ","Save")}</button></div>`);
+  m.querySelector("#gen").onclick = () => { m.querySelector("#np").value = genPassword(); };
+  m.querySelector("#go").onclick = async () => { const pw = m.querySelector("#np").value.trim(); if(pw.length < 6) return M.toast(t("٦ حروف على الأقل","At least 6 characters"), true);
+    const { data, error } = await M.sb.functions.invoke(C.STAFF_FUNCTION, { body:{ action:"reset_password", user_id:p.user_id, password:pw } });
+    if(error || !data?.success) return M.toast(data?.error || t("مقدرناش نغيّر كلمة المرور","Couldn't change the password"), true);
+    credentials(p, pw, t("كلمة المرور اتغيّرت ✅","Password changed ✅")); };
+}
+function myPassword(){
+  const m = modal(`
+    <div class="sheet-head"><h3>${t("غيّر كلمة المرور بتاعتك","Change your password")}</h3><span class="spacer"></span><button class="btn btn-ghost icon-btn" data-x>${I("x")}</button></div>
+    <form class="sheet-body stack" id="fp"><div class="field"><label>${t("كلمة المرور الجديدة","New password")}</label><input class="input" type="password" name="a" minlength="6" required dir="ltr" autocomplete="new-password"></div>
+      <div class="field"><label>${t("اكتبها تاني","Repeat it")}</label><input class="input" type="password" name="b" minlength="6" required dir="ltr" autocomplete="new-password"></div></form>
+    <div class="sheet-foot row"><span class="spacer"></span><button class="btn" data-x>${t("إلغاء","Cancel")}</button><button class="btn btn-primary" id="go">${I("check")} ${t("حفظ","Save")}</button></div>`);
+  m.querySelector("#go").onclick = async () => { const f = m.querySelector("#fp"); if(!f.reportValidity()) return; const fd = new FormData(f);
+    if(fd.get("a") !== fd.get("b")) return M.toast(t("الكلمتين مش زي بعض","Passwords don't match"), true);
+    const r = await M.sb.auth.updateUser({ password: fd.get("a") }); if(r.error) return M.toast(r.error.message, true);
+    M.close("modal"); M.toast(t("كلمة المرور اتغيّرت ✅","Password changed ✅")); };
+}
 
+/* ---------------- start ---------------- */
+M.splash({ sub: t("لوحة المدير","Manager dashboard") });
 M.staffGate({ roles:["manager"], screen: t("لوحة المدير","Manager dashboard"), onReady: async ctx => {
-  S.staff = ctx.staff; render(); await refresh();
-  let tm; M.live("milex-manager", ["orders","menu_items","menu_categories"], () => { clearTimeout(tm); tm = setTimeout(async()=>{ await loadOrders(); if(["overview","orders"].includes(S.tab) && !document.querySelector(".sheet.open")) render(); }, 1500); },
-    st => { if(st!==S.live){ S.live = st; } });
+  S.staff = ctx.staff; await M.loadSettings(); render(); await refresh();
+  let tm; M.live("milex-manager", ["orders","table_sessions","menu_items","menu_categories","restaurant_settings"], () => { clearTimeout(tm); tm = setTimeout(async()=>{
+      await Promise.all([loadOrders(), loadToday(), M.loadSettings()]);
+      if(["overview","reports","orders"].includes(S.tab) && !document.querySelector(".sheet.open")) render(); else renderSide(); }, 1200); },
+    st => { if(st!==S.live){ S.live = st; const lb = document.getElementById("liveBadge"); if(lb) lb.innerHTML = M.liveBadge(st); } });
+  setInterval(() => { if(S.tab === "overview" && !document.querySelector(".sheet.open")) overview(); }, 60000);
 }});
 </script>
 </body>

@@ -1,55 +1,110 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-page="qr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Milex — كروت QR للترابيزات</title>
+<title>Milex Restaurant — كروت QR للترابيزات</title>
+<meta name="theme-color" content="#061E48">
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/milex.css">
+<style id="pageStyle"></style>
 <style>
-body{background:var(--bg)}
 .tool{position:sticky;top:0;z-index:5;background:var(--navy-900);color:#fff}
 .tool .bar{display:flex;align-items:center;gap:12px;padding:12px 22px;flex-wrap:wrap}
 .tool .brand img{height:28px}
-.tool .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
-.tool .seg button{border:0;background:transparent;color:#C9D6F0;padding:7px 13px;border-radius:9px;font-weight:800}
-.tool .seg button.on{background:var(--lime-500);color:var(--lime-ink)}
-.intro{max-width:1100px;margin:22px auto 0;padding:0 22px;color:var(--muted);font-weight:700}
-.sheetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;max-width:1100px;margin:18px auto 40px;padding:0 22px}
+.tool .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+.tool .btn-accent{background:var(--lime-500);border-color:var(--lime-500);color:var(--lime-ink)}
+.wrapq{max-width:1180px;margin:0 auto;padding:20px 22px 40px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+.size{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:start;transition:.15s}
+.size b{display:block;font-size:15px}.size small{color:var(--muted);font-weight:700;font-size:12.5px}
+.size.on{border-color:var(--lime-500);background:var(--lime-100);box-shadow:0 0 0 3px rgba(179,221,11,.25)}
+.range{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.range input{width:90px}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 14px}.prog i{display:block;height:100%;width:0;background:var(--lime-500);transition:width .2s}
+.sheetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .sheetgrid figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}
 .sheetgrid img{width:100%;border-radius:10px}
 .sheetgrid figcaption{display:flex;gap:6px;justify-content:center;margin-top:8px}
-@page{size:A4 portrait;margin:0}
+.sheetgrid.sq{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 @media print{
-  body{background:#fff}.tool,.intro,figcaption{display:none!important}
-  .sheetgrid{display:grid;max-width:none;margin:0;padding:0;gap:0}
-  .sheetgrid figure{border:0;border-radius:0;padding:0;page-break-inside:avoid;break-inside:avoid;outline:1px dashed #bbb;outline-offset:-1px}
-  .sheetgrid img{border-radius:0}
-  body.a6 .sheetgrid{grid-template-columns:105mm 105mm}body.a6 figure{width:105mm;height:148.5mm}body.a6 img{width:105mm;height:148.5mm}
-  body.a6 figure:nth-child(4n){break-after:page}
-  body.a5 .sheetgrid{grid-template-columns:148.5mm}body.a5 .sheetgrid{justify-content:center}body.a5 figure{width:148.5mm;height:210mm}body.a5 img{width:148.5mm;height:210mm}
-  body.a5 .sheetgrid{grid-template-columns:148.5mm;padding-inline-start:30.75mm}
-  body.a5 figure:nth-child(1n){break-after:page}
+  body{background:#fff}.tool,.wrapq > :not(.sheetgrid),figcaption{display:none!important}
+  .wrapq{max-width:none;padding:0;margin:0}
+  .sheetgrid{display:grid;gap:0;justify-content:center;align-content:start}
+  .sheetgrid figure{border:0;border-radius:0;padding:0;break-inside:avoid;outline:1px dashed #bbb;outline-offset:-1px;display:block}
+  .sheetgrid img{border-radius:0;width:100%;height:100%;display:block}
 }
+html.embed .tool{display:none}
 </style>
 </head>
-<body class="a6">
-<div class="tool no-print"><div class="bar">
+<body>
+<div class="tool"><div class="bar">
   <a class="brand" href="../manager.html#tables"><img src="../assets/img/logo-light.png" alt="Milex"></a>
-  <b>كروت QR للترابيزات</b><span class="spacer"></span>
-  <div class="seg"><button class="on" data-size="a6">٤ في الصفحة (A6)</button><button data-size="a5">كارت كبير (A5)</button></div>
-  <button class="btn btn-accent" onclick="window.print()">اطبع الكل</button>
+  <b id="ttl">كروت QR للترابيزات</b><span class="spacer"></span>
+  <button class="btn btn-sm" id="bLang">EN</button>
+  <button class="btn btn-accent" id="bPrint">اطبع</button>
 </div><div class="lime-bar"></div></div>
-<p class="intro">كل كارت بيفتح منيو ميلكس على رقم الترابيزة بتاعته. اطبعهم على ورق مقوّى، أو نزّل أي كارت لوحده كصورة.</p>
-<div class="sheetgrid" id="grid"></div>
+<div class="wrapq">
+  <p class="muted" id="intro" style="margin:0;font-weight:700"></p>
+  <div class="sizes" id="sizes"></div>
+  <div class="range" id="range"></div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="sheetgrid" id="grid"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/qrcards.js"></script>
 <script>
-const g = document.getElementById("grid");
-for(let n=1;n<=30;n++){ const p = String(n).padStart(2,"0");
-  g.insertAdjacentHTML("beforeend", `<figure><img src="table-${p}.png" alt="ترابيزة ${n}" loading="lazy"><figcaption>
-    <a class="btn btn-sm" href="table-${p}.png" download="milex-table-${p}.png">تنزيل ترابيزة ${n}</a></figcaption></figure>`); }
-document.querySelectorAll("[data-size]").forEach(b => b.onclick = () => {
-  document.body.className = b.dataset.size; document.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x===b)); });
+const M = Milex, t = M.t, I = M.icon;
+/* print sizes: card size in mm, how many fit on the page, page size */
+const SIZES = [
+  { k:"a6",   kind:"portrait", w:105,   h:148.5, page:"A4 portrait",  per:4,  ar:"A6 · ٤ في الصفحة",       en:"A6 · 4 per page" },
+  { k:"a5",   kind:"portrait", w:148.5, h:210,   page:"A4 landscape", per:2,  ar:"A5 · ٢ في الصفحة",       en:"A5 · 2 per page" },
+  { k:"a4",   kind:"portrait", w:210,   h:297,   page:"A4 portrait",  per:1,  ar:"A4 · كارت كبير",          en:"A4 · one big card" },
+  { k:"tent", kind:"portrait", w:70,    h:99,    page:"A4 portrait",  per:9,  ar:"صغير ٧×١٠ سم · ٩ في الصفحة", en:"Small 7×10 cm · 9 per page" },
+  { k:"sq8",  kind:"square",   w:80,    h:80,    page:"A4 portrait",  per:6,  ar:"ستيكر ٨×٨ سم · ٦ في الصفحة", en:"Sticker 8×8 cm · 6 per page" },
+  { k:"sq5",  kind:"square",   w:50,    h:50,    page:"A4 portrait",  per:20, ar:"ستيكر ٥×٥ سم · ٢٠ في الصفحة", en:"Sticker 5×5 cm · 20 per page" }
+];
+let size = SIZES[0], from = 1, to = 30, cache = {}, job = 0;
+
+function ui(){
+  document.getElementById("ttl").textContent = t("كروت QR للترابيزات","Table QR cards");
+  document.getElementById("bLang").textContent = t("EN","ع");
+  document.getElementById("bPrint").innerHTML = `${I("print")} ${t("اطبع","Print")}`;
+  document.getElementById("intro").textContent = t(`عندك ${M.num(M.tables)} ترابيزة. كل كارت بيفتح المنيو على رقم ترابيزته. اختار المقاس واطبع على ورق مقوّى أو ستيكر.`,
+    `You have ${M.tables} tables. Each card opens the menu on its table. Pick a size and print on card stock or sticker paper.`);
+  document.getElementById("sizes").innerHTML = SIZES.map(s=>`<button class="size ${s.k===size.k?"on":""}" data-s="${s.k}"><b>${t(s.ar,s.en)}</b><small>${s.w}×${s.h} ${t("مم","mm")}</small></button>`).join("");
+  document.getElementById("range").innerHTML = `${t("من ترابيزة","From table")} <input class="input num" id="from" type="number" min="1" max="${M.tables}" value="${from}">
+    ${t("لحد","to")} <input class="input num" id="to" type="number" min="1" max="${M.tables}" value="${to}"> <button class="btn btn-sm" id="bApply">${I("refresh")} ${t("تحديث","Update")}</button>`;
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { size = SIZES.find(x=>x.k===b.dataset.s); ui(); build(); });
+  document.getElementById("bApply").onclick = () => { from = Math.max(1, +document.getElementById("from").value||1); to = Math.min(M.tables, Math.max(from, +document.getElementById("to").value||M.tables)); build(); };
+}
+function pageCss(){
+  const cols = { a6:2, a5:2, a4:1, tent:3, sq8:2, sq5:4 }[size.k];
+  document.getElementById("pageStyle").textContent = `@page{size:${size.page};margin:${size.k==="a4"||size.k==="a5"||size.k==="a6"?0:"8mm"}}
+    @media print{.sheetgrid{grid-template-columns:repeat(${cols},${size.w}mm)!important}.sheetgrid figure{width:${size.w}mm;height:${size.h}mm}
+    .sheetgrid figure:nth-child(${size.per}n){break-after:page}}`;
+}
+async function build(){
+  const my = ++job, grid = document.getElementById("grid"), prog = document.getElementById("prog");
+  grid.className = "sheetgrid" + (size.kind === "square" ? " sq" : ""); grid.innerHTML = ""; pageCss();
+  const total = to - from + 1;
+  for(let n = from; n <= to; n++){
+    if(my !== job) return;
+    const key = size.kind + n;
+    if(!cache[key]){ const c = await MilexCards[size.kind](n); cache[key] = await new Promise(r => c.toBlob(b => r(URL.createObjectURL(b)), "image/png")); }
+    const p = String(n).padStart(2,"0");
+    grid.insertAdjacentHTML("beforeend", `<figure><img src="${cache[key]}" alt="${t("ترابيزة","Table")} ${n}"><figcaption>
+      <a class="btn btn-sm" href="${cache[key]}" download="milex-table-${p}${size.kind==="square"?"-sticker":""}.png">${I("download")} ${t("ترابيزة","Table")} ${M.num(n)}</a></figcaption></figure>`);
+    prog.style.width = ((n - from + 1) / total * 100) + "%";
+  }
+}
+document.getElementById("bPrint").onclick = () => window.print();
+document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); ui(); build(); };
+(async () => { await M.loadSettings(); to = M.tables; ui(); build(); })();
 </script>
 </body>
 </html>

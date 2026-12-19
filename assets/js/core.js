@@ -40,11 +40,19 @@ M.methodLabel = s => s ? M.t(...(M.METHOD[s] || [s,s])) : "—";
 M.statusBadge = s => `<span class="badge b-${s==="paid"?"served":s}"><span class="dot"></span>${M.statusLabel(s)}</span>`;
 M.payBadge = s => `<span class="badge b-${s||"unpaid"}">${M.payLabel(s)}</span>`;
 
-/* ---------- theme ---------- */
-M.theme = (()=>{ try{ return localStorage.getItem("milex_theme") || "light"; }catch(e){ return "light"; } })();
-M.applyTheme = () => document.documentElement.classList.toggle("dark", M.theme === "dark");
-M.toggleTheme = () => { M.theme = M.theme === "dark" ? "light" : "dark"; try{ localStorage.setItem("milex_theme", M.theme); }catch(e){} M.applyTheme(); };
+/* ---------- theme (remembered per screen) ---------- */
+const PAGE = document.documentElement.dataset.page || "app";
+const THEME_KEY = "milex_theme_" + PAGE;
+M.page = PAGE;
+M.theme = (()=>{ try{ return localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light"; }catch(e){ return document.documentElement.dataset.theme || "light"; } })();
+M.applyTheme = () => { document.documentElement.classList.toggle("dark", M.theme === "dark");
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", M.theme === "dark" ? "#030B1E" : "#061E48"); };
+M.toggleTheme = () => { M.theme = M.theme === "dark" ? "light" : "dark"; try{ localStorage.setItem(THEME_KEY, M.theme); }catch(e){} M.applyTheme(); };
 M.applyTheme();
+
+/* ---------- embedded inside the manager dashboard? ---------- */
+M.embed = new URLSearchParams(location.search).get("embed") === "1";
+if(M.embed) document.documentElement.classList.add("embed");
 
 /* ---------- supabase ---------- */
 M.sb = (window.supabase && C.SUPABASE_URL && C.SUPABASE_KEY)
@@ -90,17 +98,39 @@ M.toast = (msg, isErr) => {
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ w.innerHTML = ""; }, 3200);
 };
 
-/* ---------- sound ---------- */
+/* ---------- sound (loud, clear kitchen / cashier alerts) ---------- */
+let AC = null;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } } if(AC.state === "suspended") AC.resume(); return AC; }
+// browsers only allow sound after the first click/tap on the page
+["pointerdown","keydown","touchstart"].forEach(ev => window.addEventListener(ev, () => audio(), { once:true, passive:true }));
+M.volume = (()=>{ try{ const v = parseFloat(localStorage.getItem("milex_volume")); return isNaN(v) ? .85 : v; }catch(e){ return .85; } })();
+M.setVolume = v => { M.volume = Math.max(0, Math.min(1, v)); try{ localStorage.setItem("milex_volume", M.volume); }catch(e){} };
+M.soundReady = () => !!AC && AC.state === "running";
+function bell(ctx, out, freq, at, dur){
+  // a bell = fundamental + bright partials with a fast attack and long ring
+  [[1,1],[2.01,.45],[3.02,.25],[4.2,.12]].forEach(([mult, amp]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = mult === 1 ? "triangle" : "sine"; o.frequency.value = freq * mult;
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(amp, at + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + dur + .05);
+  });
+}
+const PATTERNS = {
+  new:  { notes:[[880,0,.9],[1175,.18,.9],[1568,.36,1.3]], repeat:3, gap:1.25 },   // ding-ding-DING ×3
+  bill: { notes:[[784,0,.7],[988,.16,.7],[1319,.32,1.1]],  repeat:2, gap:1.1 },
+  warn: { notes:[[523,0,.6],[523,.32,.6]],                   repeat:2, gap:.9 },
+  soft: { notes:[[988,0,.5],[1319,.14,.7]],                  repeat:1, gap:0 }
+};
 M.beep = (kind = "new") => {
-  try{
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = kind === "bill" ? [[660,0,.18],[880,.16,.18],[1100,.32,.3]] : kind === "warn" ? [[520,0,.25],[520,.3,.25]] : [[740,0,.16],[988,.14,.3]];
-    notes.forEach(([f,s,d])=>{ const o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination);
-      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, ctx.currentTime+s);
-      g.gain.exponentialRampToValueAtTime(.22, ctx.currentTime+s+.01); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime+s+d);
-      o.start(ctx.currentTime+s); o.stop(ctx.currentTime+s+d+.03); });
-    setTimeout(()=>ctx.close(), 1200);
-  }catch(e){}
+  const ctx = audio(); if(!ctx || M.volume <= 0) return;
+  const p = PATTERNS[kind] || PATTERNS.new;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4;
+  const master = ctx.createGain(); master.gain.value = M.volume * 1.4;
+  master.connect(comp); comp.connect(ctx.destination);
+  const t0 = ctx.currentTime + .03;
+  for(let r = 0; r < p.repeat; r++) p.notes.forEach(([f,s,d]) => bell(ctx, master, f, t0 + r*p.gap + s, d));
+  if(navigator.vibrate) try{ navigator.vibrate([200,100,200]); }catch(e){}
 };
 
 /* ---------- overlays ---------- */
@@ -212,4 +242,59 @@ M.live = (name, tables, onChange, onState) => {
   setInterval(onChange, 30000);
   return ch;
 };
+
+/* ---------- restaurant settings (number of tables) ---------- */
+M.tables = C.TABLES;
+M.loadSettings = async () => {
+  if(!M.sb) return;
+  try{ const r = await M.sb.from("restaurant_settings").select("tables_count").eq("id",1).maybeSingle();
+    if(r.data && r.data.tables_count) M.tables = r.data.tables_count; }catch(e){}
+  return M.tables;
+};
+
+/* ---------- intro animation ---------- */
+/* shows once per browser session for each screen; click/tap skips it */
+M.splash = (opts = {}) => {
+  if(M.embed) return Promise.resolve();
+  const key = "milex_intro_" + PAGE;
+  try{ if(!opts.always && sessionStorage.getItem(key)) return Promise.resolve(); sessionStorage.setItem(key, "1"); }catch(e){}
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const root = location.pathname.includes("/qr/") ? "../" : "";
+  const el = document.createElement("div");
+  el.className = "splash";
+  el.innerHTML = `
+    <div class="sp-glow g1"></div><div class="sp-glow g2"></div><div class="sp-grid"></div>
+    <div class="sp-center">
+      <div class="sp-logo"><img src="${root}assets/img/logo-light.png" alt="Milex"><i class="sp-shine"></i></div>
+      <div class="sp-line"><span></span></div>
+      <div class="sp-hello">${M.esc(opts.hello || M.t("أهلاً بيك في","Welcome to"))}</div>
+      <div class="sp-name">${"Milex Restaurant".split("").map((c,i)=>`<span style="animation-delay:${.9 + i*.035}s">${c===" "?"&nbsp;":c}</span>`).join("")}</div>
+      ${opts.sub ? `<div class="sp-sub">${M.esc(opts.sub)}</div>` : ""}
+    </div>
+    <div class="sp-bar"><i></i></div>`;
+  document.body.appendChild(el);
+  return new Promise(res => {
+    let done = false;
+    const end = () => { if(done) return; done = true; el.classList.add("out"); setTimeout(()=>{ el.remove(); res(); }, 650); };
+    el.addEventListener("click", end);
+    setTimeout(end, opts.duration || 2600);
+  });
+};
+
+/* ---------- install as an app (PWA) ---------- */
+let deferredPrompt = null;
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; document.querySelectorAll("[data-install]").forEach(b => b.classList.remove("hidden")); });
+window.addEventListener("appinstalled", () => { deferredPrompt = null; document.querySelectorAll("[data-install]").forEach(b => b.classList.add("hidden")); M.toast(M.t("اتثبّت التطبيق ✅","App installed ✅")); });
+M.installBtn = (cls = "btn btn-sm") => (isStandalone() || M.embed) ? "" :
+  `<button class="${cls} ${deferredPrompt || isIOS() ? "" : "hidden"}" data-install title="${M.t("تثبيت كتطبيق","Install app")}">${M.icon("download")}<span class="hide-sm">${M.t("تثبيت التطبيق","Install app")}</span></button>`;
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-install]"); if(!b) return;
+  if(deferredPrompt){ deferredPrompt.prompt(); const c = await deferredPrompt.userChoice; if(c.outcome === "accepted") deferredPrompt = null; return; }
+  if(isIOS()) M.toast(M.t("من Safari: اضغط زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»","In Safari: tap Share, then “Add to Home Screen”"));
+});
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", () => navigator.serviceWorker.register((location.pathname.includes("/qr/") ? "../" : "") + "sw.js").catch(()=>{}));
+}
 })();

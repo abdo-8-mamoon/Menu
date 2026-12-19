@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       const name = String(body.name || "").trim().slice(0, 80);
       const role = String(body.role || "");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ success: false, error: "Invalid email" }, 400);
-      if (password.length < 8) return json({ success: false, error: "Password must be at least 8 characters" }, 400);
+      if (password.length < 6) return json({ success: false, error: "Password must be at least 6 characters" }, 400);
       if (!["manager", "cashier", "kitchen"].includes(role)) return json({ success: false, error: "Invalid role" }, 400);
 
       const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name } });
@@ -43,6 +43,18 @@ Deno.serve(async (req) => {
         return json({ success: false, error: ins.error.message }, 400);
       }
       return json({ success: true, user_id: created.data.user.id });
+    }
+
+    if (body.action === "reset_password") {
+      const id = String(body.user_id || "");
+      const password = String(body.password || "");
+      if (!id) return json({ success: false, error: "Invalid user" }, 400);
+      if (password.length < 6) return json({ success: false, error: "Password must be at least 6 characters" }, 400);
+      const { data: target } = await admin.from("staff").select("user_id").eq("user_id", id).maybeSingle();
+      if (!target) return json({ success: false, error: "Not a staff account" }, 404);
+      const up = await admin.auth.admin.updateUserById(id, { password });
+      if (up.error) return json({ success: false, error: up.error.message }, 400);
+      return json({ success: true });
     }
 
     if (body.action === "delete") {

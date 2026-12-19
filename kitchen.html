@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl" data-page="kitchen" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Milex — المطبخ</title>
+<title>Milex Restaurant — المطبخ</title>
 <meta name="theme-color" content="#030B1E">
 <link rel="icon" href="assets/img/favicon.png">
+<link rel="manifest" href="app-kitchen.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/milex.css">
@@ -33,12 +35,18 @@ body{min-height:100vh}
 .tk-h .meta{line-height:1.3}.tk-h .meta b{font-weight:900}.tk-h .meta div{font-size:12.5px;color:var(--muted);font-weight:700}
 .timer{margin-inline-start:auto;font-weight:900;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px;font-size:15px;display:flex;gap:6px;align-items:center}
 .timer svg{width:16px;height:16px}
-.t-ok{background:var(--lime-100);color:var(--lime-400)}.t-warn{background:var(--amber-100);color:var(--amber-500)}.t-late{background:var(--red-100);color:#FF7A70;animation:blink 1.4s infinite}
+.t-ok{background:var(--lime-100);color:var(--lime-600)}.t-warn{background:var(--amber-100);color:#B87400}.t-late{background:var(--red-100);color:var(--red-500);animation:blink 1.4s infinite}
+html.dark .tk li .q{color:#9CC0FF}html.dark .t-ok{color:var(--lime-400)}html.dark .t-warn{color:var(--amber-500)}html.dark .t-late{color:#FF7A70}
+.ic-blue{background:var(--blue-100);color:var(--blue-600)}.ic-amber{background:var(--amber-100);color:#B87400}.ic-lime{background:var(--lime-100);color:var(--lime-600)}.ic-red{background:var(--red-100);color:var(--red-500)}
+html.dark .ic-blue{color:#9CC0FF}html.dark .ic-amber{color:var(--amber-500)}html.dark .ic-lime{color:var(--lime-400)}html.dark .ic-red{color:#FF7A70}
+.knote{color:#8A5A00}html.dark .knote{color:#FFC861}
+.sound-off{display:flex;align-items:center;gap:12px;margin:14px 22px 0;padding:12px 16px;border-radius:16px;background:var(--amber-100);color:#8A5A00;font-weight:800;cursor:pointer;border:0;width:calc(100% - 44px);text-align:start}
+html.dark .sound-off{color:#FFC861}.sound-off svg{width:22px;height:22px}
 @keyframes blink{50%{opacity:.55}}
 .tk ul{list-style:none;margin:0;padding:10px 14px}
 .tk li{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:17px;font-weight:700}
-.tk li .q{min-width:34px;height:28px;border-radius:9px;background:var(--blue-100);color:#9CC0FF;font-weight:900;display:grid;place-items:center;font-size:15px}
-.knote{margin:0 14px 10px;padding:9px 12px;border-radius:12px;background:var(--amber-100);color:#FFC861;font-weight:800;font-size:14px;display:flex;gap:8px}
+.tk li .q{min-width:34px;height:28px;border-radius:9px;background:var(--blue-100);color:var(--blue-600);font-weight:900;display:grid;place-items:center;font-size:15px}
+.knote{margin:0 14px 10px;padding:9px 12px;border-radius:12px;background:var(--amber-100);font-weight:800;font-size:14px;display:flex;gap:8px}
 .knote svg{width:18px;height:18px;flex:none;margin-top:2px}
 .tk-f{display:flex;gap:8px;padding:0 14px 14px}
 .tk-f .btn{flex:1}
@@ -55,7 +63,6 @@ body{min-height:100vh}
 <script src="assets/js/core.js"></script>
 <script>
 const M = Milex, t = M.t, I = M.icon, C = M.cfg;
-document.documentElement.classList.add("dark");   // kitchen board is always dark
 const S = { staff:null, orders:[], live:"online", sound:true, known:new Set(), fresh:new Set(), first:true, avgPrep:null };
 
 async function load(){
@@ -109,27 +116,35 @@ function render(){
     <span class="spacer"></span>
     <span class="clock" id="clock"></span>
     ${M.liveBadge(S.live)}
-    <button class="btn btn-sm icon-btn" id="bSound" title="${t("الصوت","Sound")}">${I(S.sound?"bell":"x")}</button>
+    <div class="vol"><button class="btn btn-sm icon-btn" id="bSound" title="${t("تجربة / إيقاف الصوت","Test / mute sound")}">${I(S.sound?"bell":"x")}</button>
+      <input type="range" id="vol" min="0" max="1" step="0.05" value="${M.volume}" title="${t("علو الصوت","Volume")}"></div>
+    ${M.installBtn()}
+    <button class="btn btn-sm icon-btn" id="bTheme" title="${t("نهاري / ليلي","Light / dark")}">${I(M.theme==="dark"?"sun":"moon")}</button>
     <button class="btn btn-sm" id="bLang">${I("globe")}<span class="hide-sm">${t("EN","ع")}</span></button>
     ${M.userPill(S.staff)}
     <button class="btn btn-sm icon-btn" onclick="Milex.signOut()" title="${t("خروج","Sign out")}">${I("logout")}</button>
   </div><div class="lime-bar"></div></header>
   <div class="stats">
-    <div class="stat"><span class="ic" style="background:var(--blue-100);color:#9CC0FF">${I("bell")}</span><div><b class="num">${M.num(c("new"))}</b><small>${t("طلبات جديدة","New orders")}</small></div></div>
-    <div class="stat"><span class="ic" style="background:var(--amber-100);color:var(--amber-500)">${I("flame")}</span><div><b class="num">${M.num(c("preparing"))}</b><small>${t("بيتحضّر","Cooking")}</small></div></div>
-    <div class="stat"><span class="ic" style="background:var(--lime-100);color:var(--lime-400)">${I("check")}</span><div><b class="num">${M.num(c("ready"))}</b><small>${t("جاهز للتقديم","Ready to serve")}</small></div></div>
-    <div class="stat"><span class="ic" style="background:var(--red-100);color:#FF7A70">${I("alert")}</span><div><b class="num">${M.num(late)}</b><small>${t(`متأخر (+${C.LATE_MINUTES} د)`,`Late (${C.LATE_MINUTES}+ min)`)}</small></div></div>
-    <div class="stat"><span class="ic" style="background:var(--blue-100);color:#9CC0FF">${I("clock")}</span><div><b class="num">${S.avgPrep==null?"—":M.num(S.avgPrep)+" "+t("د","min")}</b><small>${t("متوسط التحضير اليوم","Avg prep today")}</small></div></div>
+    <div class="stat"><span class="ic ic-blue">${I("bell")}</span><div><b class="num">${M.num(c("new"))}</b><small>${t("طلبات جديدة","New orders")}</small></div></div>
+    <div class="stat"><span class="ic ic-amber">${I("flame")}</span><div><b class="num">${M.num(c("preparing"))}</b><small>${t("بيتحضّر","Cooking")}</small></div></div>
+    <div class="stat"><span class="ic ic-lime">${I("check")}</span><div><b class="num">${M.num(c("ready"))}</b><small>${t("جاهز للتقديم","Ready to serve")}</small></div></div>
+    <div class="stat"><span class="ic ic-red">${I("alert")}</span><div><b class="num">${M.num(late)}</b><small>${t(`متأخر (+${C.LATE_MINUTES} د)`,`Late (${C.LATE_MINUTES}+ min)`)}</small></div></div>
+    <div class="stat"><span class="ic ic-blue">${I("clock")}</span><div><b class="num">${S.avgPrep==null?"—":M.num(S.avgPrep)+" "+t("د","min")}</b><small>${t("متوسط التحضير اليوم","Avg prep today")}</small></div></div>
   </div>
+  ${S.sound && !M.soundReady() ? `<button class="sound-off" id="bEnable">${I("bell")}<span>${t("اضغط هنا لتفعيل صوت الطلبات الجديدة","Tap here to turn on the new-order sound")}</span></button>` : ""}
   <main class="board">
-    ${col("new", t("جديد","New"), "#7FB0FF", "var(--blue-100)")}
+    ${col("new", t("جديد","New"), "var(--blue-500)", "var(--blue-100)")}
     ${col("preparing", t("بيتحضّر","Cooking"), "var(--amber-500)", "var(--amber-100)")}
-    ${col("ready", t("جاهز للتقديم","Ready to serve"), "var(--lime-400)", "var(--lime-100)")}
+    ${col("ready", t("جاهز للتقديم","Ready to serve"), "var(--lime-600)", "var(--lime-100)")}
   </main>`;
   tick();
   document.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { const [id,st] = b.dataset.st.split(":"); setStatus(+id, st); });
   document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => { if(confirm(t("إلغاء الطلب ده؟","Cancel this order?"))) setStatus(+b.dataset.cancel, "cancelled"); });
-  document.getElementById("bSound").onclick = () => { S.sound = !S.sound; if(S.sound) M.beep(); render(); };
+  document.getElementById("bSound").onclick = () => { S.sound = !S.sound; if(S.sound) M.beep("new"); render(); };
+  document.getElementById("vol").oninput = e => M.setVolume(+e.target.value);
+  document.getElementById("vol").onchange = () => M.beep("soft");
+  document.getElementById("bTheme").onclick = () => { M.toggleTheme(); render(); };
+  const en = document.getElementById("bEnable"); if(en) en.onclick = () => { M.beep("soft"); setTimeout(render, 300); };
   document.getElementById("bLang").onclick = () => { M.setLang(M.lang==="ar"?"en":"ar"); render(); };
 }
 function tick(){
@@ -138,7 +153,11 @@ function tick(){
     el.lastChild.textContent = elapsed(o); if(o.status!=="ready") el.className = "timer " + urgency(o); });
 }
 setInterval(tick, 1000);
+// keep reminding while an order waits more than a minute without being started
+setInterval(() => { if(S.sound && S.orders.some(o => o.status === "new" && M.minutesSince(o.created_at) >= 1)) M.beep("warn"); }, 45000);
+document.addEventListener("pointerdown", () => { if(document.getElementById("bEnable")) setTimeout(render, 200); }, { once:true });
 
+M.splash({ sub: t("شاشة المطبخ","Kitchen display") });
 M.staffGate({ roles:["kitchen","manager"], screen: t("شاشة المطبخ","Kitchen display"), onReady: ctx => {
   S.staff = ctx.staff; render(); load();
   M.live("milex-kitchen", ["orders","order_items"], load, st => { if(st!==S.live){ S.live = st; render(); } });
